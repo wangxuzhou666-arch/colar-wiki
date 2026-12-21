@@ -1,0 +1,120 @@
+"use client";
+
+// 社交：账号卡片（悬停弹性倾斜），邮箱卡片点击复制；中间一条旅行照片分格，最后是 GitHub 主页 README 里列出的项目。
+
+import { useEffect, useRef, useState } from "react";
+import { GITHUB_HOME, REPOS, SOCIALS, SOCIAL_UI, TRAVEL, pick } from "@/lib/corner";
+import useHoverLock from "../useHoverLock";
+
+const TILT = [-1.5, 1, -0.8, 1.4, -1.1];
+const IG = SOCIALS.find((s) => s.key === "instagram");
+
+export default function Socials({ lang }) {
+  const ui = SOCIAL_UI[lang];
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  const [lit, bind, setLit] = useHoverLock(null, { delay: 60 });
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // 有剪贴板就复制邮箱，复制失败或没有剪贴板时照常打开 mailto。
+  const copyEmail = async (e, s) => {
+    if (!navigator.clipboard) return;
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(s.handle);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = s.href;
+    }
+  };
+
+  return (
+    <>
+      <ul className="cc-socials">
+        {SOCIALS.map((s, i) => {
+          const external = s.href?.startsWith("http");
+          const body = (
+            <>
+              <span className="cc-social-name">{pick(s.name, lang)}</span>
+              {s.note && <span className="cc-social-note">{pick(s.note, lang)}</span>}
+              <span className="cc-social-handle">{s.handle}</span>
+              {s.copy && <span className="cc-social-hint">{copied ? ui.copied : ui.copy}</span>}
+            </>
+          );
+          return (
+            <li key={s.key} className={`cc-up${s.copy ? " is-wide" : ""}`} style={{ "--i": i }}>
+              {s.href ? (
+                <a
+                  className={`cc-social cc-social--${s.key}${s.copy && copied ? " is-copied" : ""}`}
+                  href={s.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noreferrer" : undefined}
+                  onClick={s.copy ? (e) => copyEmail(e, s) : undefined}
+                >
+                  {body}
+                </a>
+              ) : (
+                <div className={`cc-social cc-social--${s.key} is-static`}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <span className="sr-only" aria-live="polite">
+        {copied ? ui.copied : ""}
+      </span>
+
+      <section className="cc-travel cc-up" style={{ "--i": SOCIALS.length }} aria-labelledby="travel-title">
+        <div className="cc-travel-head">
+          <h2 className="cc-repos-title" id="travel-title">
+            {ui.travel}
+          </h2>
+          <a className="cc-link" href={IG.href} target="_blank" rel="noreferrer">
+            {ui.moreIg}
+          </a>
+        </div>
+        <ul className="cc-strip">
+          {TRAVEL.map((p, i) => (
+            <li
+              key={p.src}
+              className={`cc-strip-panel${lit === i ? " is-lit" : ""}`}
+              style={{ "--ar": (p.w / p.h).toFixed(3), "--tilt": `${TILT[i % TILT.length]}deg` }}
+            >
+              <button type="button" {...bind(i)} onClick={() => setLit(i)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.src} width={p.w} height={p.h} alt={p[lang]} loading="lazy" decoding="async" />
+                <span className="cc-strip-cap" aria-hidden="true">
+                  {p[lang]}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="cc-repos cc-up" style={{ "--i": SOCIALS.length + 1 }} aria-labelledby="repos-title">
+        <h2 className="cc-repos-title" id="repos-title">
+          {ui.repos}
+        </h2>
+        <ul className="cc-repo-list">
+          {REPOS.map((r) => (
+            <li key={r.name}>
+              <a className="cc-repo" href={r.href} target="_blank" rel="noreferrer">
+                <span className="cc-repo-name">{r.name}</span>
+                <span className="cc-repo-line">{r[lang]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="cc-actions">
+          <a className="cc-btn cc-btn--ghost" href={GITHUB_HOME} target="_blank" rel="noreferrer">
+            {ui.allRepos}
+          </a>
+        </p>
+      </section>
+    </>
+  );
+}
