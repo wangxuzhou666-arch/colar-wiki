@@ -264,7 +264,14 @@ body:has(.cc) {
 }
 .cc-menu a.is-lit .cc-menu-arrow { opacity: 1; transform: none; }
 
-.cc-cover-lang { animation: cc-rise 0.5s 0.62s both; }
+.cc-cover-tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  animation: cc-rise 0.5s 0.62s both;
+}
 
 .cc-hero {
   --pose-h: min(78svh, 700px);
@@ -410,6 +417,59 @@ body:has(.cc) {
   background: var(--ink);
   color: var(--white) !important;
   transition: rotate 0.25s var(--spring);
+}
+
+/* ---------- 背景音乐开关 ---------- */
+
+/* 胶囊里一张小黑胶；开着时胶囊变红、唱片转起来，旁边冒出一个音符 */
+.cc-sound { position: relative; gap: 0.45rem; padding-left: 0.4rem; }
+/* .cc button 的字体重置比 .cc-pill 优先级高，这里把胶囊的字体补回来 */
+.cc .cc-sound { font: 700 0.9rem/1.15 var(--body); }
+/* 唱片比字高，上下用负边距吃掉多出来的部分，胶囊和旁边的语言切换一样高 */
+.cc-sound-disc { flex: none; width: 1.25rem; height: 1.25rem; margin-block: -0.2rem; }
+.cc-sound-vinyl { fill: var(--ink); }
+.cc-sound-groove { fill: none; stroke: var(--white); stroke-opacity: 0.35; stroke-width: 0.7; }
+.cc-sound-label { fill: var(--red); }
+.cc-sound-hole { fill: var(--white); }
+.cc-sound-text { display: grid; }
+.cc-sound-text > span { grid-area: 1 / 1; }
+.cc-sound:not(.is-on) .cc-sound-on,
+.cc-sound.is-on .cc-sound-off { visibility: hidden; }
+.cc-sound.is-on { background: var(--red); color: var(--white) !important; }
+.cc-sound.is-on .cc-sound-disc { animation: cc-spin 1.8s linear infinite; }
+.cc-sound.is-on .cc-sound-label { fill: var(--yellow); }
+.cc-sound.is-on::after {
+  content: "♪";
+  position: absolute;
+  top: -0.35rem;
+  right: 0.3rem;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  animation: cc-note-up 1.1s ease-out both;
+}
+@keyframes cc-note-up {
+  from { opacity: 0; translate: 0 0.4rem; scale: 0.6; }
+  25% { opacity: 1; }
+  to { opacity: 0; translate: 0.55rem -1.3rem; rotate: 18deg; scale: 1; }
+}
+.cc-bar-sound { flex: none; }
+
+/* 署名：页脚常驻；封面没有页脚，音乐开着时显示在开关下面 */
+.cc-music-credit { margin: 0; color: var(--ink-soft); font-size: 0.82rem; line-height: 1.45; }
+.cc-music-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.cc-footer-credit { flex-basis: 100%; }
+/* 浮在开关下方、不占位置：出现时封面不会整列上移，开关不会从鼠标底下跑开 */
+.cc-now-playing {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: 26rem;
+  margin-top: 0.75rem;
+  animation: cc-rise 0.4s var(--spring) both;
 }
 
 /* 中文短句只在标点和空格处换行，「惠灵顿」「中信期货」这类词不会被拆到两行 */
@@ -620,6 +680,7 @@ body:has(.cc) {
 @media (hover: hover) {
   .cc-pill:hover { background: var(--yellow-hi); transform: translateY(-2px); }
   .cc-pill.is-active:hover { background: var(--ink); }
+  .cc-sound.is-on:hover { background: var(--red); }
   .cc-bar-home:hover img { rotate: -10deg; }
   .cc-bar-close:hover { rotate: 90deg; }
   .cc-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--red); }
@@ -1986,6 +2047,19 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-rays-step { left: 80%; top: 78%; }
 
   .cc-bar-home span { display: none; }
+  /* 手机封面上主角站在右边，署名收窄，不压到插画 */
+  .cc-now-playing { max-width: 56vw; }
+  /* 手机顶栏放不下文字：音乐开关只留唱片，文字留给读屏 */
+  .cc-bar-inner { gap: 0.6rem; }
+  .cc-bar-sound { justify-content: center; width: 2rem; height: 2rem; padding: 0; }
+  .cc-bar-sound .cc-sound-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
   .cc-head { gap: 0.5rem 1rem; }
   .cc-head-art { --pose-h: 150px; margin-right: 0; }

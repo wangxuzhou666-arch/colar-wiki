@@ -5,6 +5,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { SoundProvider } from "./Sound";
 
 const CurtainContext = createContext({
   navigate: (href) => {
@@ -152,7 +153,7 @@ export default function CornerShell({ children }) {
 
   return (
     <CurtainContext.Provider value={value}>
-      {children}
+      <SoundProvider>{children}</SoundProvider>
       <div className="cc-curtain" ref={curtainRef} hidden aria-hidden="true">
         <div className="cc-curtain-layer cc-curtain-ink" ref={inkRef} />
         <div className="cc-curtain-layer cc-curtain-red" ref={redRef}>

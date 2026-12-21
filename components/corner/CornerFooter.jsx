@@ -1,4 +1,5 @@
 import { UI, SOCIALS } from "@/lib/corner";
+import { MusicCredit } from "./Sound";
 
 const FOOTER_LINKS = ["x", "linkedin", "github", "email"];
 
@@ -20,6 +21,7 @@ export default function CornerFooter({ lang = "en" }) {
             );
           })}
         </p>
+        <MusicCredit lang={lang} className="cc-footer-credit" />
       </div>
     </footer>
   );

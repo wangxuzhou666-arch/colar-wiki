@@ -1,10 +1,11 @@
 "use client";
 
-// 顶栏（分区页和详情页）：头像回封面、六个分区胶囊、语言切换、关闭回封面。都走分镜幕布。
+// 顶栏（分区页和详情页）：头像回封面、六个分区胶囊、背景音乐开关、语言切换、关闭回封面。跳转都走分镜幕布。
 
 import { useEffect, useRef } from "react";
 import { SECTIONS, UI, homeHref, sectionHref } from "@/lib/corner";
 import CurtainLink from "./CurtainLink";
+import { SoundToggle } from "./Sound";
 
 export default function CornerBar({ lang = "en", active, langHref }) {
   const t = UI[lang];
@@ -43,6 +44,7 @@ export default function CornerBar({ lang = "en", active, langHref }) {
             </CurtainLink>
           ))}
         </nav>
+        <SoundToggle lang={lang} className="cc-bar-sound" />
         <CurtainLink
           className="cc-pill cc-bar-lang"
           href={langHref}

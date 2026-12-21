@@ -12,6 +12,7 @@ import { useCurtain } from "./CornerShell";
 import CurtainLink from "./CurtainLink";
 import { PoseStack } from "./Pose";
 import useHoverLock from "./useHoverLock";
+import { NowPlaying, SoundToggle, useSound } from "./Sound";
 
 const POSES = ["hello", ...SECTIONS.map((s) => s.art)];
 // 菜单在主角左边，越靠上的项，主角往左倾得越多。
@@ -26,10 +27,13 @@ export default function Cover({ lang = "en" }) {
   const [lit, bind] = useHoverLock(null);
   const [step, setStep] = useState(0);
   const links = useRef({});
+  const { pop } = useSound();
 
   useEffect(() => {
-    if (lit) setStep((n) => n + 1);
-  }, [lit]);
+    if (!lit) return;
+    setStep((n) => n + 1);
+    pop();
+  }, [lit, pop]);
 
   // 旧版单页的 #works 这类锚点，转到对应的分区页。
   useEffect(() => {
@@ -92,14 +96,13 @@ export default function Cover({ lang = "en" }) {
                 ))}
               </ol>
             </nav>
-            <CurtainLink
-              className="cc-pill cc-cover-lang"
-              href={homeHref(other)}
-              hrefLang={other === "zh" ? "zh-CN" : "en"}
-              word="POW!"
-            >
-              {t.langSwitch}
-            </CurtainLink>
+            <div className="cc-cover-tools">
+              <SoundToggle lang={lang} />
+              <CurtainLink className="cc-pill" href={homeHref(other)} hrefLang={other === "zh" ? "zh-CN" : "en"} word="POW!">
+                {t.langSwitch}
+              </CurtainLink>
+              <NowPlaying lang={lang} />
+            </div>
           </div>
 
           <figure
