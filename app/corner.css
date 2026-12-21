@@ -412,6 +412,9 @@ body:has(.cc) {
   transition: rotate 0.25s var(--spring);
 }
 
+/* 中文短句只在标点和空格处换行，「惠灵顿」「中信期货」这类词不会被拆到两行 */
+.cc:lang(zh-CN) :where(.cc-bubble, .cc-facts dd) { word-break: keep-all; overflow-wrap: anywhere; }
+
 /* ---------- 分区页 ---------- */
 
 .cc-page {
@@ -1232,6 +1235,8 @@ body:has(.cc) {
 .cc-path-track { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 2 11; opacity: 0.35; }
 .cc-path-shadow { stroke: var(--red); stroke-width: 5; translate: 5px 5px; }
 .cc-path-ink { stroke: var(--ink); stroke-width: 5; }
+/* 最后一站之后还没走的那段：同样的虚线，深一点，一直通到「未完待续」 */
+.cc-path-future { opacity: 0.6; }
 
 /* 线头：Colar 的头像顶着墨线往前走；走进卡片时被卡片盖住 */
 .cc-path-tip {
@@ -1260,6 +1265,14 @@ body:has(.cc) {
 .cc-path.is-flow .cc-stop:not(.is-reached) { opacity: 0.3; translate: 0 44px; }
 .cc-path.is-flow .cc-stop.is-reached .cc-stop-badge { animation: cc-stamp 0.5s var(--spring) both; }
 @keyframes cc-stamp { 0% { scale: 1; } 40% { scale: 1.18; rotate: -6deg; } 100% { scale: 1; rotate: 0deg; } }
+
+/* 「未完待续」：接在最后一站正下方（宽屏时另一侧是最后一站的便签），箭头朝前。
+   沿用教育页的箭头牌；页面底色是黄的，改成红底白字才看得清。墨线走到最后一站时才弹上来，和没走到的站一样 */
+.cc-path-next { position: relative; z-index: 1; width: min(100%, 30rem); margin-top: clamp(2.2rem, 5vw, 3.8rem); }
+.cc-path-next .cc-continued { display: inline-block; margin: 0; }
+.cc-path-next .cc-continued b { background: var(--red); color: var(--white); }
+.cc-path.is-flow .cc-path-next { transition: translate 0.7s var(--spring), opacity 0.35s ease-out; }
+.cc-path.is-flow .cc-path-next:not(.is-reached) { opacity: 0.3; translate: 0 44px; }
 
 .cc-stops {
   list-style: none;
@@ -2002,6 +2015,7 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-stop.is-right { justify-self: stretch; }
   .cc-path.is-flow .cc-stop:not(.is-reached),
   .cc-path.is-flow .cc-stop.is-right:not(.is-reached) { translate: 0 28px; }
+  .cc-path.is-flow .cc-path-next:not(.is-reached) { translate: 0 28px; }
   .cc-path-tip { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
   .cc-stop-badge { width: 74px; height: 50px; }
 

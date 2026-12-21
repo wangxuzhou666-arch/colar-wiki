@@ -36,9 +36,6 @@ export default function SectionHead({ s, lang, poses }) {
   return (
     <header className="cc-head">
       <div className="cc-head-text">
-        <span className="cc-badge" aria-hidden="true">
-          {s.num}
-        </span>
         <h1 className="cc-title" tabIndex={-1} data-page-title aria-label={title}>
           {Array.from(title).map((ch, i) => (
             <span key={i} className="cc-title-ch" style={{ "--i": i }} aria-hidden="true">
@@ -46,7 +43,7 @@ export default function SectionHead({ s, lang, poses }) {
             </span>
           ))}
         </h1>
-        <p className="cc-head-lede">{t.lede[s.key]}</p>
+        {t.lede[s.key] && <p className="cc-head-lede">{t.lede[s.key]}</p>}
       </div>
       <div className="cc-head-art" aria-hidden="true">
         <div className="cc-head-pop">

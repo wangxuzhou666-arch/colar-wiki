@@ -3,6 +3,7 @@
 // 经历：卡片左右交错，一条 S 形墨线按时间串起每一站。
 // 往下滑时墨线跟着画出来，线头顶着 Colar 的头像往前走；墨线到哪一站，那张卡片就从一侧弹回原位，
 // 并自动点亮、弹出这一站的关键词便签。悬浮锁定照旧：碰到哪一站就点亮哪一站。
+// 最后一站之后，虚线接着通向「未完待续」：那段路还没走，墨线不画过去，线头停在最后一站。
 
 import { useEffect, useRef, useState } from "react";
 import { EXPERIENCE, UI, wikiHref } from "@/lib/corner";
@@ -47,17 +48,22 @@ export default function Experience({ lang }) {
   const shadowRef = useRef(null);
   const tipRef = useRef(null);
   const lastReached = useRef(null);
+  const endLock = useRef(false);
 
   // 量出每个徽章的中心，连成曲线；尺寸变化时重算。
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
+    const centerOf = (el) => {
+      const o = offsetIn(el, wrap);
+      return { x: Math.round(o.x + el.offsetWidth / 2), y: Math.round(o.y + el.offsetHeight / 2) };
+    };
     const measure = () => {
-      const points = [...wrap.querySelectorAll(".cc-stop-badge")].map((b) => {
-        const o = offsetIn(b, wrap);
-        return { x: Math.round(o.x + b.offsetWidth / 2), y: Math.round(o.y + b.offsetHeight / 2) };
-      });
-      setGeo({ w: wrap.offsetWidth, h: wrap.offsetHeight, d: curveThrough(points), ys: points.map((p) => p.y) });
+      const points = [...wrap.querySelectorAll(".cc-stop-badge")].map(centerOf);
+      // 「未完待续」那段单独一条虚线，不并进墨线的路径：减少动态效果时墨线整条画满，这段也不会被画实。
+      const sign = wrap.querySelector(".cc-path-next .cc-continued span");
+      const next = sign && points.length ? curveThrough([points[points.length - 1], centerOf(sign)]) : null;
+      setGeo({ w: wrap.offsetWidth, h: wrap.offsetHeight, d: curveThrough(points), next, ys: points.map((p) => p.y) });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -118,8 +124,14 @@ export default function Experience({ lang }) {
     };
     const update = () => {
       const y = window.innerHeight * TIP_AT - wrap.getBoundingClientRect().top;
-      target = lengthAtY(y);
-      setReached(Math.max(1, geo.ys.filter((stopY) => stopY <= y + 8).length));
+      const byLine = Math.max(1, geo.ys.filter((stopY) => stopY <= y + 8).length);
+      // 窗口很高时，滚到底线头也碰不到最后一站：滚到底就算走完。往回滚过倒数第二站才解除，
+      // 免得最后一站的便签展开、页面高度一变，又在最后两站之间来回跳。放在 ref 里，重新量尺寸时不丢。
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atEnd) endLock.current = true;
+      else if (byLine < geo.ys.length - 1) endLock.current = false;
+      target = endLock.current ? total : lengthAtY(y);
+      setReached(endLock.current ? geo.ys.length : byLine);
       if (!frame) frame = requestAnimationFrame(paint);
     };
 
@@ -145,6 +157,7 @@ export default function Experience({ lang }) {
       {geo && (
         <svg className="cc-path-line" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
           <path className="cc-path-track" d={geo.d} />
+          {geo.next && <path className="cc-path-track cc-path-future" d={geo.next} />}
           <path className="cc-path-shadow" d={geo.d} ref={shadowRef} />
           <path className="cc-path-ink" d={geo.d} ref={inkRef} />
         </svg>
@@ -193,6 +206,13 @@ export default function Experience({ lang }) {
           );
         })}
       </ol>
+      <div className={`cc-path-next${reached >= EXPERIENCE.length ? " is-reached" : ""}`}>
+        <p className="cc-continued">
+          <span>
+            <b>{t.continued}</b>
+          </span>
+        </p>
+      </div>
     </div>
   );
 }
