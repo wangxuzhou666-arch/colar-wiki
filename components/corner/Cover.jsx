@@ -12,7 +12,8 @@ import { useCurtain } from "./CornerShell";
 import CurtainLink from "./CurtainLink";
 import { PoseStack } from "./Pose";
 import useHoverLock from "./useHoverLock";
-import { NowPlaying, SoundToggle, useSound } from "./Sound";
+import LangIcon from "./LangIcon";
+import { SoundToggle, useSound } from "./Sound";
 
 const POSES = ["hello", ...SECTIONS.map((s) => s.art)];
 // 菜单在主角左边，越靠上的项，主角往左倾得越多。
@@ -98,10 +99,16 @@ export default function Cover({ lang = "en" }) {
             </nav>
             <div className="cc-cover-tools">
               <SoundToggle lang={lang} />
-              <CurtainLink className="cc-pill" href={homeHref(other)} hrefLang={other === "zh" ? "zh-CN" : "en"} word="POW!">
-                {t.langSwitch}
+              <CurtainLink
+                className="cc-pill cc-lang"
+                href={homeHref(other)}
+                hrefLang={other === "zh" ? "zh-CN" : "en"}
+                aria-label={t.langLabel}
+                title={t.langLabel}
+                word="POW!"
+              >
+                <LangIcon />
               </CurtainLink>
-              <NowPlaying lang={lang} />
             </div>
           </div>
 

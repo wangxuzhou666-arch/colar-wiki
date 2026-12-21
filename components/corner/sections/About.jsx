@@ -1,10 +1,11 @@
 "use client";
 
-// 简介：两句话（Tela 链到作品页）、关键词、四条资料、两个按钮，右边一面拍立得墙，旅行和做菜穿插。
+// 简介：主标题一句、副标题一句（Tela 链到作品页）、四条资料、两个按钮，右边一面六张的拍立得墙，旅行和做菜穿插。
 // 拍立得排成对齐的网格，也是悬浮锁定：碰到哪张，哪张歪一下、浮到最上面，保持到碰下一张。
 
 import { ABOUT, UI, sectionHref, wikiHref } from "@/lib/corner";
 import CurtainLink from "../CurtainLink";
+import { POP } from "../Sound";
 import useHoverLock from "../useHoverLock";
 
 // [文字] 链到作品页，{文字} 整组不断行，其余原样输出。
@@ -31,7 +32,7 @@ function richLine(text, lang) {
 export default function About({ lang }) {
   const t = UI[lang];
   const a = ABOUT[lang];
-  const [lit, bind, setLit] = useHoverLock(null, { delay: 60 });
+  const [lit, bind, setLit] = useHoverLock(null, { delay: 60, tone: POP });
 
   return (
     <div className="cc-about">
@@ -43,12 +44,7 @@ export default function About({ lang }) {
             </span>
           ))}
         </p>
-        <ul className="cc-tags cc-up" style={{ "--i": 1 }}>
-          {a.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-        <dl className="cc-facts cc-up" style={{ "--i": 2 }}>
+        <dl className="cc-facts cc-up" style={{ "--i": 1 }}>
           {a.facts.map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
@@ -56,7 +52,7 @@ export default function About({ lang }) {
             </div>
           ))}
         </dl>
-        <p className="cc-actions cc-up" style={{ "--i": 3 }}>
+        <p className="cc-actions cc-up" style={{ "--i": 2 }}>
           <CurtainLink className="cc-btn" href={wikiHref("Colar_Wang", lang)}>
             {t.fullBio}
           </CurtainLink>

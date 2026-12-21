@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { EXPERIENCE, UI, wikiHref } from "@/lib/corner";
 import CurtainLink from "../CurtainLink";
+import { POP, THUD, useSound } from "../Sound";
 import useHoverLock from "../useHoverLock";
 
 // 线头停在视口这个高度：内容往上走，线头留在眼前。
@@ -39,7 +40,8 @@ function curveThrough(points) {
 
 export default function Experience({ lang }) {
   const t = UI[lang];
-  const [lit, bind, setLit] = useHoverLock(0, { delay: 90 });
+  const [lit, bind, setLit] = useHoverLock(0, { delay: 90, tone: POP });
+  const { pop } = useSound();
   const [geo, setGeo] = useState(null);
   const [flow, setFlow] = useState(false);
   const [reached, setReached] = useState(EXPERIENCE.length);
@@ -145,12 +147,15 @@ export default function Experience({ lang }) {
     };
   }, [geo]);
 
-  // 墨线走到新的一站（或滚回上一站），便签跟着换过去。
+  // 墨线走到新的一站（或滚回上一站），便签跟着换过去；往下走到新的一站时「咚」一声，像盖了个章。
   useEffect(() => {
     if (!flow) return;
-    if (lastReached.current !== null && lastReached.current !== reached) setLit(reached - 1);
+    if (lastReached.current !== null && lastReached.current !== reached) {
+      setLit(reached - 1, true);
+      if (reached > lastReached.current) pop(THUD);
+    }
     lastReached.current = reached;
-  }, [reached, flow, setLit]);
+  }, [reached, flow, setLit, pop]);
 
   return (
     <div className={`cc-path cc-up${flow ? " is-flow" : ""}`} style={{ "--i": 0 }} ref={wrapRef}>

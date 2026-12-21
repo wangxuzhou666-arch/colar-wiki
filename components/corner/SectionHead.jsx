@@ -4,11 +4,9 @@
 // 作品页的人物会随正文里锁定的作品换姿势（通过 PoseProvider）。
 
 import { useEffect, useRef } from "react";
-import { UI } from "@/lib/corner";
 import { PoseStack, usePose } from "./Pose";
 
 export default function SectionHead({ s, lang, poses }) {
-  const t = UI[lang];
   const [pose] = usePose();
   const tiltRef = useRef(null);
   const title = s[lang];
@@ -43,7 +41,6 @@ export default function SectionHead({ s, lang, poses }) {
             </span>
           ))}
         </h1>
-        {t.lede[s.key] && <p className="cc-head-lede">{t.lede[s.key]}</p>}
       </div>
       <div className="cc-head-art" aria-hidden="true">
         <div className="cc-head-pop">

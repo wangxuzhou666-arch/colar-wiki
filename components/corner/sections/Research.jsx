@@ -4,13 +4,14 @@
 
 import { RESEARCH, RESEARCH_GROUPS } from "@/lib/corner";
 import CurtainLink from "../CurtainLink";
+import { TICK } from "../Sound";
 import useHoverLock from "../useHoverLock";
 
 const GROUPS = ["research", "oss"];
 const isExternal = (href) => href.startsWith("http") || href.endsWith(".pdf");
 
 export default function Research({ lang }) {
-  const [lit, bind, setLit] = useHoverLock(RESEARCH[0].key, { delay: 90 });
+  const [lit, bind, setLit] = useHoverLock(RESEARCH[0].key, { delay: 90, tone: TICK });
   const r = RESEARCH.find((x) => x.key === lit) || RESEARCH[0];
   const c = r[lang];
   const href = r.href[lang];

@@ -4,6 +4,7 @@ import { SECTIONS, UI, sectionHref } from "@/lib/corner";
 import CornerBar from "./CornerBar";
 import CornerFooter from "./CornerFooter";
 import { PoseProvider } from "./Pose";
+import ScrollReveal from "./ScrollReveal";
 import SectionHead from "./SectionHead";
 import About from "./sections/About";
 import Works from "./sections/Works";
@@ -32,6 +33,7 @@ export default function SectionPage({ sectionKey, lang = "en" }) {
         <main id="content" className="cc-wrap cc-main">
           <SectionHead s={s} lang={lang} poses={HEAD_POSES[s.key] || [s.art]} />
           <Body lang={lang} />
+          <ScrollReveal />
         </main>
       </PoseProvider>
       <CornerFooter lang={lang} />

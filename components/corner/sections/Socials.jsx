@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { GITHUB_HOME, REPOS, SOCIALS, SOCIAL_UI, TRAVEL, pick } from "@/lib/corner";
 import SocialIcon from "../SocialIcon";
+import { POP } from "../Sound";
 import useHoverLock from "../useHoverLock";
 
 const TILT = [-1.5, 1, -0.8, 1.4, -1.1];
@@ -14,7 +15,7 @@ export default function Socials({ lang }) {
   const ui = SOCIAL_UI[lang];
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
-  const [lit, bind, setLit] = useHoverLock(null, { delay: 60 });
+  const [lit, bind, setLit] = useHoverLock(null, { delay: 60, tone: POP });
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -104,13 +105,13 @@ export default function Socials({ lang }) {
         {copied ? ui.copied : ""}
       </span>
 
-      <section className="cc-repos cc-up" style={{ "--i": SOCIALS.length + 2 }} aria-labelledby="repos-title">
-        <h2 className="cc-repos-title" id="repos-title">
+      <section className="cc-repos" aria-labelledby="repos-title">
+        <h2 className="cc-repos-title cc-up" id="repos-title" style={{ "--i": SOCIALS.length + 2 }}>
           {ui.repos}
         </h2>
         <ul className="cc-repo-list">
-          {REPOS.map((r) => (
-            <li key={r.name}>
+          {REPOS.map((r, k) => (
+            <li key={r.name} className="cc-up" style={{ "--i": SOCIALS.length + 3 + k }}>
               <a className="cc-repo" href={r.href} target="_blank" rel="noreferrer">
                 <span className="cc-repo-name">{r.name}</span>
                 <span className="cc-repo-line">{r[lang]}</span>
@@ -118,7 +119,7 @@ export default function Socials({ lang }) {
             </li>
           ))}
         </ul>
-        <p className="cc-actions">
+        <p className="cc-actions cc-up" style={{ "--i": SOCIALS.length + 3 + REPOS.length }}>
           <a className="cc-btn cc-btn--ghost" href={GITHUB_HOME} target="_blank" rel="noreferrer">
             {ui.allRepos}
           </a>

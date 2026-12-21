@@ -7,18 +7,20 @@ import { useEffect } from "react";
 import { UI, WORKS, pick, wikiHref } from "@/lib/corner";
 import CurtainLink from "../CurtainLink";
 import { usePose } from "../Pose";
+import { TICK } from "../Sound";
 import useHoverLock from "../useHoverLock";
-import TelaReplay from "../demos/TelaReplay";
+import TelaFlow from "../demos/TelaFlow";
 import Agent2BCard from "../demos/Agent2BCard";
 import FridgeGame from "../demos/FridgeGame";
 import KitchenReel from "../demos/KitchenReel";
 import ShotSlides from "../demos/ShotSlides";
+import StripFlow from "../demos/StripFlow";
 
 const KEYS = WORKS.map((w) => w.key);
 
 export default function Works({ lang }) {
   const t = UI[lang];
-  const [lit, bind, setLit] = useHoverLock(KEYS[0], { delay: 140 });
+  const [lit, bind, setLit] = useHoverLock(KEYS[0], { delay: 140, tone: TICK });
   const [, setPose] = usePose();
   const w = WORKS.find((x) => x.key === lit) || WORKS[0];
   const c = w[lang];
@@ -75,7 +77,7 @@ export default function Works({ lang }) {
       >
         <div className="cc-stage-body" key={w.key}>
           <div className="cc-stage-demo">
-            {w.demo === "tela" && <TelaReplay lang={lang} />}
+            {w.demo === "tela" && <TelaFlow lang={lang} />}
             {w.demo === "agent2b" && <Agent2BCard lang={lang} />}
             {w.demo === "fridge" && (
               <>
@@ -83,7 +85,9 @@ export default function Works({ lang }) {
                 <KitchenReel lang={lang} />
               </>
             )}
-            {w.demo === "slides" && <ShotSlides slides={w.slides} lang={lang} />}
+            {w.demo === "slides" && (
+              <ShotSlides slides={w.slides} lang={lang} live={w.key === "flightstrip" ? { strip: <StripFlow lang={lang} /> } : undefined} />
+            )}
             {w.demo === "shot" && (
               <figure className="cc-shot">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -94,8 +98,8 @@ export default function Works({ lang }) {
           </div>
 
           <div className="cc-stage-info">
-            {c.pitch && <p className="cc-stage-pitch">{c.pitch}</p>}
-            <div className="cc-stage-meta">
+            {c.pitch && <p className="cc-stage-pitch cc-rise">{c.pitch}</p>}
+            <div className="cc-stage-meta cc-rise">
               {w.logo && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="cc-logo" src={w.logo} alt="" width="52" height="52" loading="lazy" />
@@ -105,13 +109,13 @@ export default function Works({ lang }) {
                 <p className="cc-stage-sub">{c.meta}</p>
               </div>
             </div>
-            <ul className="cc-tags">
+            <ul className="cc-tags cc-rise">
               {c.tags.map((tag) => (
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
             {c.stats.length > 0 && (
-              <dl className="cc-stats">
+              <dl className="cc-stats cc-rise">
                 {c.stats.map(([n, cap]) => (
                   <div key={cap}>
                     <dt>{n}</dt>
@@ -120,7 +124,7 @@ export default function Works({ lang }) {
                 ))}
               </dl>
             )}
-            <p className="cc-actions">
+            <p className="cc-actions cc-rise">
               {w.slug && (
                 <CurtainLink className="cc-btn" href={wikiHref(w.slug, lang)}>
                   {t.readMore}
