@@ -634,11 +634,23 @@ body:has(.cc) {
   align-items: start;
 }
 .cc-about-line {
-  max-width: 30ch;
+  max-width: 34ch;
   margin: 0;
   font-size: clamp(1.3rem, 2.1vw, 1.65rem);
   font-weight: 700;
   line-height: 1.35;
+}
+/* 一句一块，每句自己平衡断行；固定词组不拆开 */
+.cc-about-sentence { display: block; text-wrap: balance; }
+.cc-about-sentence + .cc-about-sentence { margin-top: 0.35em; }
+.cc-nowrap { white-space: nowrap; }
+.cc-about-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.16em;
+  transition: color 0.15s;
 }
 
 .cc-facts {
@@ -666,24 +678,23 @@ body:has(.cc) {
 }
 .cc-facts dd { margin: 0.2rem 0 0; font-weight: 600; line-height: 1.4; }
 
-/* 拍立得墙：交错倾斜叠在一起；锁定的那张转正、放大、浮到最上面 */
+/* 拍立得墙：三列网格，每张轻微倾斜、偶数张略往下错；排与排留出间距，图注不会被下一排压住。
+   锁定的那张转正、放大、浮到最上面 */
 .cc-wall {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3rem 0.7rem;
   margin: 0;
   padding: 0.75rem 0.5rem 0;
 }
 .cc-polaroid {
   position: relative;
   z-index: 1;
-  width: clamp(10rem, 15vw, 13rem);
-  margin: -0.5rem 0.5rem 0;
   rotate: var(--tilt);
   transition: rotate 0.6s var(--elastic), scale 0.35s var(--spring), translate 0.35s var(--spring);
 }
-.cc-polaroid:nth-child(even) { translate: 0 1.1rem; }
+.cc-polaroid:nth-child(even) { translate: 0 0.45rem; }
 .cc-polaroid.is-lit { z-index: 5; rotate: 0deg; scale: 1.1; translate: 0 -0.4rem; }
 .cc-polaroid-btn {
   display: block;
@@ -795,6 +806,36 @@ body:has(.cc) {
 .cc-stage-info .cc-actions { grid-area: actions; }
 .cc-stage-name { margin: 0; font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 800; line-height: 1.1; }
 .cc-stage-sub { margin: 0.2rem 0 0; color: var(--ink-soft); font-size: 0.92rem; font-weight: 600; }
+
+/* 几张截图切换：标签一排，下面固定 4:3 的框，图按比例装进去，底色跟图的底色走 */
+.cc-slides-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
+.cc-slides-tab {
+  padding: 0.35rem 0.95rem 0.4rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.25s var(--spring);
+}
+.cc-slides-tab.is-on { background: var(--ink); color: var(--white); box-shadow: 2px 2px 0 var(--red); }
+.cc-slides-frame { margin: 0; animation: cc-swap 0.35s var(--spring) both; }
+.cc-slides-frame figcaption { margin-top: 0.8rem; }
+.cc-slides-box {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 72svh;
+  overflow: hidden;
+  background: #090f1b;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.cc-slides-box img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.cc-slides-box[data-k="memory"] { background: #000; }
+.cc-slides-box[data-k="board"] { background: #eef2f5; }
 
 .cc-shot { margin: 0; }
 .cc-shot figcaption { margin-top: 0.8rem; }
@@ -1212,6 +1253,10 @@ body:has(.cc) {
 }
 .cc-path.is-flow .cc-stop:not(.is-reached) { opacity: 0.3; translate: 0 44px; }
 .cc-path.is-flow .cc-stop.is-reached .cc-stop-badge { animation: cc-stamp 0.5s var(--spring) both; }
+/* 没有 logo 的起点（上海）：红色定位针 */
+.cc-stop-badge.is-pin svg { width: 30px; height: 30px; }
+.cc-stop-badge.is-pin path { fill: var(--red); stroke: var(--ink); stroke-width: 1.6; }
+.cc-stop-badge.is-pin circle { fill: var(--white); stroke: var(--ink); stroke-width: 1.4; }
 @keyframes cc-stamp { 0% { scale: 1; } 40% { scale: 1.18; rotate: -6deg; } 100% { scale: 1; rotate: 0deg; } }
 
 .cc-stops {
@@ -1599,6 +1644,8 @@ body:has(.cc) {
   .cc-chip:hover { transform: translateY(-2px); }
   .cc-ing:not(:disabled):hover { transform: translateY(-3px) rotate(-2deg); }
   .cc-loop-btn:hover { transform: scale(1.1) rotate(-4deg); }
+  .cc-slides-tab:not(.is-on):hover { transform: translateY(-2px) rotate(-2deg); }
+  .cc-about-link:hover { color: var(--red); }
   .cc-dishpic button:hover img { filter: saturate(1.15); }
   .cc-school:hover { transform: translateY(-5px) rotate(-1deg); }
   a.cc-social:hover { transform: translateY(-5px) rotate(-1.5deg); box-shadow: 10px 10px 0 var(--ink); }
@@ -1911,7 +1958,9 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
 
   .cc-facts { grid-template-columns: 1fr; }
   /* 手机上一行两张，不必互相压住，留出图注 */
-  .cc-polaroid { width: 8.9rem; margin: -0.2rem 0.45rem 0; }
+  /* 手机上两列，第九张居中 */
+  .cc-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 0.9rem; }
+  .cc-polaroid:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.45rem); }
   .cc-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 0.7rem; }
   .cc-strip-panel:first-child { grid-column: span 2; }
   .cc-strip-panel:not(:first-child) img { aspect-ratio: 3 / 4; }

@@ -12,6 +12,7 @@ import TelaReplay from "../demos/TelaReplay";
 import Agent2BCard from "../demos/Agent2BCard";
 import FridgeGame from "../demos/FridgeGame";
 import KitchenReel from "../demos/KitchenReel";
+import ShotSlides from "../demos/ShotSlides";
 
 const KEYS = WORKS.map((w) => w.key);
 
@@ -82,6 +83,7 @@ export default function Works({ lang }) {
                 <KitchenReel lang={lang} />
               </>
             )}
+            {w.demo === "slides" && <ShotSlides slides={w.slides} lang={lang} />}
             {w.demo === "shot" && (
               <figure className="cc-shot">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

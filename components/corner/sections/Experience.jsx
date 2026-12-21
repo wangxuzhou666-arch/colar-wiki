@@ -168,9 +168,16 @@ export default function Experience({ lang }) {
                 {...bind(i)}
                 onClick={() => setLit(i)}
               >
-                <span className="cc-stop-badge">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={it.logo} alt="" loading="lazy" />
+                <span className={`cc-stop-badge${it.logo ? "" : " is-pin"}`}>
+                  {it.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={it.logo} alt="" loading="lazy" />
+                  ) : (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2.5a7 7 0 00-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 00-7-7z" />
+                      <circle cx="12" cy="9.5" r="2.6" />
+                    </svg>
+                  )}
                 </span>
                 <span className="cc-stop-text">
                   <span className="cc-stop-name">{c.name}</span>
