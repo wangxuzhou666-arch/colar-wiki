@@ -1,7 +1,7 @@
 ---
 title: 中国银河证券
-subtitle: Colar的量化研究实习 (2024)
-description: Colar在 2024 年夏季于中国银河证券股份有限公司上海总部从事量化研究的实习经历。
+subtitle: Colar 的量化研究实习 (2024)
+description: Colar 于 2024 年 7 月至 9 月在中国银河证券上海从事量化研究实习，内容包括算法交易执行成本分析和收益预测。
 infobox:
   title: 中国银河证券
   image: /galaxy-logo.png
@@ -17,65 +17,47 @@ infobox:
       value: 2024 年 7 月 – 2024 年 9 月
     - label: 研究方向
       value: |
-        LSTM-XGBoost 交易系统、
-        实时特征工程、
-        模型验证
+        执行成本分析、
+        收益预测 (LSTM 与 XGBoost)
 ---
 
-2024 年夏,[[Colar Wang|Colar]]在**中国银河证券股份有限公司**上海
-总部担任**量化研究实习生**。 该实习时间为 2024 年 7 月至 9 月,
-是Colar首次正式接触机构化量化研究的经历,直接塑造了他后来在 AI
-产品工作中所贯彻的"以验证为先"的工程风格。
+2024 年夏季，[[Colar Wang|Colar]] 在上海的**中国银河证券股份有限公司**担任**量化研究实习生**，实习期为 2024 年 7 月至 9 月。这是他在机构量化研究方向最主要的一段经历。
 
 ## 工作内容
 
-Colar在银河证券的工作集中在三条相关线索上:
+### 执行成本分析
 
-### 混合 LSTM-XGBoost 交易系统
+Colar 的主要项目是比较两种算法交易的执行成本，样本约 4 万笔订单。按原始数据看，第一种算法便宜约 0.38%；用回归模型控制订单规模、波动率和价差之后，结论反转：第二种算法的成本低约 0.84%（占成交金额）。
 
-Colar参与将一套**混合 LSTM-XGBoost** 建模框架产品化为自动化交易
-系统,该系统将 LSTM 的序列学习信号与 XGBoost 的表格类梯度提升结合
-起来,捕捉日内的非线性模式。在历史数据上的模拟回测显示,该框架在
-2024 年三季度回测窗口内取得约 **33% 的模拟收益**。
+他还修正了一个让部分成交订单显得比实际更便宜的成本指标。在修正后的口径下，他估算把第一种算法的订单改走第二种算法可节省约 55 亿元人民币，并用另一个独立的机器学习模型确认了这一差距。
+
+### 收益预测
+
+Colar 还参与了一个 **LSTM–XGBoost** 混合模型的股票收益预测工作，把序列学习信号 (LSTM) 和表格型梯度提升 (XGBoost) 结合起来，内容涵盖数据清洗、探索性分析、特征工程和回测，并用时间序列交叉验证和分市场状态的压力测试做验证。
 
 <figure>
   <img src="/galaxy/eda-returns.png" alt="对数收益分布的箱线图与正态参考叠加" />
-  <figcaption>对 AAPL 与 MSFT、TSLA、AMZN、SPY 四只对照股的对数收益分布进行的探索性分析,用以在特征工程之前刻画输入序列的厚尾结构与市场状态分布。</figcaption>
+  <figcaption>对 AAPL 与 MSFT、TSLA、AMZN、SPY 四只对照股的对数收益分布进行的探索性分析，用以在特征工程之前刻画输入序列的厚尾结构与市场状态分布。</figcaption>
 </figure>
 
 <figure>
   <img src="/galaxy/final-prediction.png" alt="测试集上 AAPL 收盘价预测与验证序列对比" />
-  <figcaption>测试集上对 AAPL 收盘价的预测(红线,终值 $157.57)与验证序列(蓝线)的对比,带有一倍标准差区间;模型在 28 个交易日窗口上的平均绝对误差为 4.51。</figcaption>
+  <figcaption>测试集上对 AAPL 收盘价的预测（红线，终值 $157.57）与验证序列（蓝线）的对比，带一倍标准差区间；模型在 28 个交易日窗口上的平均绝对误差为 4.51。</figcaption>
 </figure>
-
-### 实时特征工程
-
-Colar还构建了一套七模块的数据摄取管道,旨在归一化多源市场数据
-并解决实时特征工程中的延迟瓶颈,使得模型推理可以在毫秒级完成。
 
 <figure>
   <img src="/galaxy/feature-importance.png" alt="XGBoost 特征重要性 F-score 排序" />
-  <figcaption>XGBoost 在工程化的 K 线与时间特征集上的特征重要性排序(F-score)。排名靠前的特征集中在滚动窗口的 K 线特征区块(f55、f40、f39),验证了 K 线特征设计的有效性。</figcaption>
+  <figcaption>XGBoost 在 K 线与时段特征集上的特征重要性排序 (F-score)。排名靠前的特征集中在滚动窗口的 K 线特征区块 (f55、f40、f39)。</figcaption>
 </figure>
-
-### 验证与压力测试
-
-Colar进一步引入了一套验证协议,包括**时间序列交叉验证**与
-**状态感知压力测试**。根据内部的测量结果,这些协议在波动剧烈的
-市场条件下将预测稳定性提升了约 **30%**。
 
 ## 对后续工作的影响
 
-Colar将这次实习视作"以验证为先"的工程实践的奠基性经历,并明确
-将银河证券的状态感知压力测试与他后来为 KitchenSurvivor 设计的
-[[KitchenSurvivor|双层验证协议]]之间画上了直接的连线;同时,他也将
-这一段经历视为他即将在
-[[ByteDance_TikTok_internship|字节跳动青少年安全团队]]承担的评估
-方向的重要前序。
+执行成本分析的关键在于：两个选项之间的原始差异，在控制了两者本身的差别之后可能会反转。这一检验贯穿了 Colar 之后的工作，从他在 [[ByteDance_TikTok_internship|TikTok 实习]]期间按环节归因漏召案例，到[[Tela|织锦]]里决定是否换模的回归门槛。
 
 ## 参见
 
 - [[Colar Wang|Colar]]
-- [[University of Nottingham|诺丁汉大学]] — 同期就读机构
-- [[KitchenSurvivor]]
-- [[ByteDance_TikTok_internship|字节跳动 / TikTok 实习]]
+- [[CITIC_Futures|中信期货]]
+- [[University of Nottingham|诺丁汉大学]] — 同期就读学校
+- [[ByteDance_TikTok_internship|字节跳动 / TikTok]]
+- [[Tela]]

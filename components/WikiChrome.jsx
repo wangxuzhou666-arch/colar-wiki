@@ -29,7 +29,7 @@ const STRINGS = {
     talkTitle: "Open a GitHub issue to discuss this page",
     sourceTitle: "Edit this page on GitHub",
     historyTitle: "View this page's commit history on GitHub",
-    footerEdited: "This page was last edited on 7 April 2026, at 00:00 (UTC).",
+    footerEdited: "This page was last edited on 20 December 2026, at 00:00 (UTC).",
     footerLicense:
       "Text is available under the personal responsibility of its author; additional terms may apply. Colarpedia is a stylistic tribute to Wikipedia and not affiliated with the Wikimedia Foundation.",
     contact: "Contact",
@@ -39,6 +39,7 @@ const STRINGS = {
     resumeTitle: "Open the PDF résumé",
     upenn: "U. of Pennsylvania",
     nottingham: "U. of Nottingham",
+    tela: "Tela",
     bytedance: "ByteDance / TikTok",
     galaxy: "China Galaxy Securities",
     citic: "CITIC Futures",
@@ -64,7 +65,7 @@ const STRINGS = {
     talkTitle: "在 GitHub 上打开 Issue 讨论本页",
     sourceTitle: "在 GitHub 上编辑本页",
     historyTitle: "在 GitHub 上查看本页提交历史",
-    footerEdited: "本页面最后修订于 2026 年 4 月 7 日,UTC 00:00。",
+    footerEdited: "本页面最后修订于 2026 年 12 月 20 日,UTC 00:00。",
     footerLicense:
       "本站文本由作者个人维护,版权归作者所有。Colarpedia 是对维基百科视觉风格的致敬作品,与维基媒体基金会无任何关联。",
     contact: "联系方式",
@@ -74,6 +75,7 @@ const STRINGS = {
     resumeTitle: "打开 PDF 简历",
     upenn: "宾夕法尼亚大学",
     nottingham: "诺丁汉大学",
+    tela: "织锦 Tela",
     bytedance: "字节跳动 / TikTok",
     galaxy: "中国银河证券",
     citic: "中信期货",
@@ -137,6 +139,7 @@ export function WikiSidebar({ lang = "en" }) {
 
       <h4>{t.notable}</h4>
       <ul>
+        <li><a href={wikiHref("Tela", lang)}>{t.tela}</a></li>
         <li><a href={wikiHref("KitchenSurvivor", lang)}>KitchenSurvivor</a></li>
         <li><a href={wikiHref("AgentConfig", lang)}>AgentConfig</a></li>
       </ul>

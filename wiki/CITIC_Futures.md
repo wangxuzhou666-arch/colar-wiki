@@ -1,7 +1,7 @@
 ---
 title: CITIC Futures
 subtitle: Futures Department winter internship of Colar Wang (2023–2024)
-description: Colar Wang's winter internship at CITIC Futures Co., Ltd., Shanghai, December 2023 – February 2024.
+description: Colar Wang's winter internship at CITIC Futures Co., Ltd., Shanghai, December 2023 to February 2024, including an equity research report on the Chinese chip designer Hygon.
 infobox:
   title: CITIC Futures
   image: /citic-logo.png
@@ -17,47 +17,44 @@ infobox:
       value: December 2023 – February 2024
     - label: Focus
       value: |
-        Python strategy prototyping,
-        compliance framework design
+        Equity research,
+        discounted cash flow valuation
 ---
 
 Between December 2023 and February 2024, [[Colar Wang]] completed a
 winter internship in the Futures Department of **CITIC Futures Co.,
-Ltd.** (中信期货) in Shanghai. The internship was Wang's first
-formal exposure to the derivatives side of Chinese institutional
-finance, and ran concurrently with his undergraduate studies at the
-[[University of Nottingham]].
+Ltd.** (中信期货) in Shanghai. The internship ran concurrently with
+his undergraduate studies at the [[University of Nottingham]].
 
 ## Work
 
-### Strategy prototyping
+### Equity research on Hygon
 
-Wang prototyped Python-based trading strategies intended to derive
-actionable product insights from futures-market data. In Wang's own
-retrospective framing, internal reporting credited the prototypes
-with generating returns of approximately 15 percent above the
-internal benchmark during the evaluation window.
+Wang's main piece of work was an equity research report on Hygon
+(海光信息), a Chinese designer of server processors. Working from the
+company's filings, he built a three-stage discounted cash flow model
+that valued the company nearly 70 percent below its market price at
+the time. Read the other way, the market price assumed revenue growth
+of about 50 percent a year for five years.
 
-### Compliance framework
+### Market analysis
 
-Wang also contributed to the design of an investment-governance
-compliance framework intended to mitigate legal and operational
-risks associated with the department's trading activities. He has
-cited this work as his earliest exposure to the operational
-disciplines of validated, auditable decision systems — a theme that
-recurs in his later work at [[China Galaxy Securities]] and in the
-[[KitchenSurvivor|dual-layer verification protocol]] of
-KitchenSurvivor.
+To test that conclusion, Wang compared Hygon with rival server-chip
+makers on supply, demand and competitive position, drawing on company
+filings and server shipment data. The comparison supported the
+report's conclusion that Hygon's high expected growth was already
+priced in.
 
 ## Context within the broader biography
 
 The CITIC Futures internship fell chronologically between Wang's
-earlier summer 2023 internship at
-[[China_International_Capital_Corporation|CICC]] and his summer
-2024 role at [[China Galaxy Securities]]. These three consecutive
-internships gave Wang exposure to the investment-banking, futures,
-and quantitative-research sides of Chinese institutional finance
-during his undergraduate years.
+summer 2023 internship at
+[[China_International_Capital_Corporation|CICC]], where he also worked
+on semiconductor-market analysis, and his summer 2024 role at
+[[China Galaxy Securities]]. These three consecutive internships gave
+Wang exposure to the investment-banking, futures and
+quantitative-research sides of Chinese institutional finance during
+his undergraduate years.
 
 ## See also
 
