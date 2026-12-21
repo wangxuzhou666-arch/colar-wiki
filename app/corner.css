@@ -678,8 +678,8 @@ body:has(.cc) {
 }
 .cc-facts dd { margin: 0.2rem 0 0; font-weight: 600; line-height: 1.4; }
 
-/* 拍立得墙：三列网格，每张轻微倾斜、偶数张略往下错；排与排留出间距，图注不会被下一排压住。
-   锁定的那张转正、放大、浮到最上面 */
+/* 拍立得墙：三列网格，横竖对齐摆正；排与排留出间距，图注不会被下一排压住。
+   锁定的那张歪一点、放大、浮到最上面 */
 .cc-wall {
   list-style: none;
   display: grid;
@@ -691,11 +691,9 @@ body:has(.cc) {
 .cc-polaroid {
   position: relative;
   z-index: 1;
-  rotate: var(--tilt);
   transition: rotate 0.6s var(--elastic), scale 0.35s var(--spring), translate 0.35s var(--spring);
 }
-.cc-polaroid:nth-child(even) { translate: 0 0.45rem; }
-.cc-polaroid.is-lit { z-index: 5; rotate: 0deg; scale: 1.1; translate: 0 -0.4rem; }
+.cc-polaroid.is-lit { z-index: 5; rotate: -2deg; scale: 1.08; translate: 0 -0.4rem; }
 .cc-polaroid-btn {
   display: block;
   width: 100%;
@@ -795,10 +793,19 @@ body:has(.cc) {
 .cc-stage-info {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  grid-template-areas: "meta stats" "tags stats" "actions stats";
+  grid-template-areas: "pitch pitch" "meta stats" "tags stats" "actions stats";
   align-items: start;
   column-gap: clamp(1rem, 3vw, 2.5rem);
   padding: clamp(1.1rem, 2.2vw, 1.6rem);
+}
+.cc-stage-pitch {
+  grid-area: pitch;
+  max-width: 68ch;
+  margin: 0 0 1.2rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 .cc-stage-meta { grid-area: meta; display: flex; align-items: center; gap: 0.85rem; }
 .cc-stage-info .cc-tags { grid-area: tags; margin-top: 0.9rem; }
@@ -1040,7 +1047,6 @@ body:has(.cc) {
 /* Agent2B 录屏 */
 .cc-a2b-screen { aspect-ratio: 16 / 9; }
 
-.cc-a2b-lead { max-width: 52ch; margin: 1rem 0 0.35rem; font-weight: 600; line-height: 1.45; }
 
 /* 云端小灶：宣传片 + 实拍菜，接在冰箱游戏下面 */
 .cc-reel {
@@ -1253,10 +1259,6 @@ body:has(.cc) {
 }
 .cc-path.is-flow .cc-stop:not(.is-reached) { opacity: 0.3; translate: 0 44px; }
 .cc-path.is-flow .cc-stop.is-reached .cc-stop-badge { animation: cc-stamp 0.5s var(--spring) both; }
-/* 没有 logo 的起点（上海）：红色定位针 */
-.cc-stop-badge.is-pin svg { width: 30px; height: 30px; }
-.cc-stop-badge.is-pin path { fill: var(--red); stroke: var(--ink); stroke-width: 1.6; }
-.cc-stop-badge.is-pin circle { fill: var(--white); stroke: var(--ink); stroke-width: 1.4; }
 @keyframes cc-stamp { 0% { scale: 1; } 40% { scale: 1.18; rotate: -6deg; } 100% { scale: 1; rotate: 0deg; } }
 
 .cc-stops {
@@ -1292,11 +1294,10 @@ body:has(.cc) {
   transform: rotate(-1deg) scale(1.02);
 }
 
-/* 横版和方形 logo 都放得下的圆角徽章 */
+/* 横版和方形 logo 都放得下的圆角徽章。img 绝对定位装进内容框：放在 grid 里时 height:100% 会退成 auto，原图按宽度撑开后被裁掉 */
 .cc-stop-badge {
+  position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
   width: 92px;
   height: 58px;
   padding: 6px 8px;
@@ -1305,7 +1306,9 @@ body:has(.cc) {
   border: 2.5px solid var(--ink);
   border-radius: 14px;
 }
-.cc-stop-badge img { width: 100%; height: 100%; object-fit: contain; }
+.cc-stop-badge img { position: absolute; top: 6px; left: 8px; width: calc(100% - 16px); height: calc(100% - 12px); object-fit: contain; }
+/* 照片徽章（上海）：铺满整个徽章 */
+.cc-stop-badge.is-photo img { top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .cc-stop-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cc-stop-name { font-size: 1.2rem; font-weight: 800; line-height: 1.15; }
 .cc-stop-role { margin-top: 0.15rem; font-weight: 600; line-height: 1.3; }
@@ -1558,7 +1561,26 @@ body:has(.cc) {
 .cc-social.is-static { cursor: default; }
 
 /* 旅行照片：一条漫画分格，宽度按照片比例分，整条等高不裁图；图注是左上角的黄色旁白框 */
-.cc-travel { margin-top: clamp(2.75rem, 6vw, 4.5rem); }
+.cc-find { margin-top: clamp(2.75rem, 6vw, 4.5rem); }
+.cc-social { container-type: inline-size; }
+.cc-social-title { display: flex; align-items: center; gap: 0.7rem; }
+/* 卡片窄时名字和图标并排放不下（INSTAGRAM 会被切），图标改放到名字上方 */
+@container (max-width: 17rem) {
+  .cc-social-title { flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+}
+/* 品牌图标：白底圆角小方块，图形用品牌色，深色和红色卡片上一样认得出 */
+.cc-social-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: var(--white);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+}
+.cc-social-icon svg { width: 62%; height: 62%; }
+.cc-social--xhs .cc-social-icon svg { width: 84%; height: 84%; }
 .cc-travel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.5rem; margin-bottom: 1.1rem; }
 .cc-travel-head .cc-repos-title { margin: 0; }
 .cc-strip {
@@ -1965,7 +1987,7 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-strip-panel:first-child { grid-column: span 2; }
   .cc-strip-panel:not(:first-child) img { aspect-ratio: 3 / 4; }
 
-  .cc-stage-info { grid-template-columns: 1fr; grid-template-areas: "meta" "tags" "stats" "actions"; }
+  .cc-stage-info { grid-template-columns: 1fr; grid-template-areas: "pitch" "meta" "tags" "stats" "actions"; }
   .cc-stage-info .cc-stats { margin-top: 1.1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cc-tela-bar .cc-demo-label { margin-left: 0; flex-basis: 100%; }
   .cc-tela-chat { min-height: 21rem; }
@@ -1986,6 +2008,7 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-socials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
   .cc-social { min-height: 7.5rem; padding: 0.9rem 1rem; }
   .cc-social-name { font-size: 1.8rem; }
+  .cc-social-icon { width: 2.1rem; height: 2.1rem; border-radius: 8px; }
   .cc-social-handle { font-size: 0.85rem; }
   .cc-social-note { font-size: 0.85rem; }
 

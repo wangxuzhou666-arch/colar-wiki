@@ -1,9 +1,10 @@
 "use client";
 
-// 社交：账号卡片（悬停弹性倾斜），邮箱卡片点击复制；中间一条旅行照片分格，最后是 GitHub 主页 README 里列出的项目。
+// 社交：最上面一条旅行照片分格；中间是账号卡片（名字旁带品牌图标，悬停弹性倾斜，邮箱卡片点击复制）；最后是 GitHub 主页 README 里列出的项目。
 
 import { useEffect, useRef, useState } from "react";
 import { GITHUB_HOME, REPOS, SOCIALS, SOCIAL_UI, TRAVEL, pick } from "@/lib/corner";
+import SocialIcon from "../SocialIcon";
 import useHoverLock from "../useHoverLock";
 
 const TILT = [-1.5, 1, -0.8, 1.4, -1.1];
@@ -33,41 +34,7 @@ export default function Socials({ lang }) {
 
   return (
     <>
-      <ul className="cc-socials">
-        {SOCIALS.map((s, i) => {
-          const external = s.href?.startsWith("http");
-          const body = (
-            <>
-              <span className="cc-social-name">{pick(s.name, lang)}</span>
-              {s.note && <span className="cc-social-note">{pick(s.note, lang)}</span>}
-              <span className="cc-social-handle">{s.handle}</span>
-              {s.copy && <span className="cc-social-hint">{copied ? ui.copied : ui.copy}</span>}
-            </>
-          );
-          return (
-            <li key={s.key} className={`cc-up${s.copy ? " is-wide" : ""}`} style={{ "--i": i }}>
-              {s.href ? (
-                <a
-                  className={`cc-social cc-social--${s.key}${s.copy && copied ? " is-copied" : ""}`}
-                  href={s.href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noreferrer" : undefined}
-                  onClick={s.copy ? (e) => copyEmail(e, s) : undefined}
-                >
-                  {body}
-                </a>
-              ) : (
-                <div className={`cc-social cc-social--${s.key} is-static`}>{body}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <span className="sr-only" aria-live="polite">
-        {copied ? ui.copied : ""}
-      </span>
-
-      <section className="cc-travel cc-up" style={{ "--i": SOCIALS.length }} aria-labelledby="travel-title">
+      <section className="cc-travel cc-up" style={{ "--i": 0 }} aria-labelledby="travel-title">
         <div className="cc-travel-head">
           <h2 className="cc-repos-title" id="travel-title">
             {ui.travel}
@@ -95,7 +62,49 @@ export default function Socials({ lang }) {
         </ul>
       </section>
 
-      <section className="cc-repos cc-up" style={{ "--i": SOCIALS.length + 1 }} aria-labelledby="repos-title">
+      <section className="cc-find" aria-labelledby="find-title">
+        <h2 className="cc-repos-title cc-up" id="find-title" style={{ "--i": 1 }}>
+          {ui.find}
+        </h2>
+        <ul className="cc-socials">
+        {SOCIALS.map((s, i) => {
+          const external = s.href?.startsWith("http");
+          const body = (
+            <>
+              <span className="cc-social-title">
+                <SocialIcon name={s.key} />
+                <span className="cc-social-name">{pick(s.name, lang)}</span>
+              </span>
+              {s.note && <span className="cc-social-note">{pick(s.note, lang)}</span>}
+              <span className="cc-social-handle">{s.handle}</span>
+              {s.copy && <span className="cc-social-hint">{copied ? ui.copied : ui.copy}</span>}
+            </>
+          );
+          return (
+            <li key={s.key} className={`cc-up${s.copy ? " is-wide" : ""}`} style={{ "--i": i + 2 }}>
+              {s.href ? (
+                <a
+                  className={`cc-social cc-social--${s.key}${s.copy && copied ? " is-copied" : ""}`}
+                  href={s.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noreferrer" : undefined}
+                  onClick={s.copy ? (e) => copyEmail(e, s) : undefined}
+                >
+                  {body}
+                </a>
+              ) : (
+                <div className={`cc-social cc-social--${s.key} is-static`}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+        </ul>
+      </section>
+      <span className="sr-only" aria-live="polite">
+        {copied ? ui.copied : ""}
+      </span>
+
+      <section className="cc-repos cc-up" style={{ "--i": SOCIALS.length + 2 }} aria-labelledby="repos-title">
         <h2 className="cc-repos-title" id="repos-title">
           {ui.repos}
         </h2>

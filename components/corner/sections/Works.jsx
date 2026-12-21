@@ -94,6 +94,7 @@ export default function Works({ lang }) {
           </div>
 
           <div className="cc-stage-info">
+            {c.pitch && <p className="cc-stage-pitch">{c.pitch}</p>}
             <div className="cc-stage-meta">
               {w.logo && (
                 // eslint-disable-next-line @next/next/no-img-element

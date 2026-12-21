@@ -18,7 +18,6 @@ export default function Agent2BCard({ lang }) {
         label={c.label}
         lang={lang}
       />
-      <p className="cc-a2b-lead">{c.lead}</p>
       <p className="cc-demo-label">{c.note}</p>
     </div>
   );

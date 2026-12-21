@@ -1,13 +1,11 @@
 "use client";
 
 // 简介：两句话（Tela 链到作品页）、关键词、四条资料、两个按钮，右边一面拍立得墙，旅行和做菜穿插。
-// 拍立得也是悬浮锁定：碰到哪张，哪张转正、浮到最上面，保持到碰下一张。
+// 拍立得排成对齐的网格，也是悬浮锁定：碰到哪张，哪张歪一下、浮到最上面，保持到碰下一张。
 
 import { ABOUT, UI, sectionHref, wikiHref } from "@/lib/corner";
 import CurtainLink from "../CurtainLink";
 import useHoverLock from "../useHoverLock";
-
-const TILT = [-6, 4, -3, 5, -4, 3, -5, 6, -2];
 
 // [文字] 链到作品页，{文字} 整组不断行，其余原样输出。
 function richLine(text, lang) {
@@ -33,7 +31,7 @@ function richLine(text, lang) {
 export default function About({ lang }) {
   const t = UI[lang];
   const a = ABOUT[lang];
-  const [lit, bind, setLit] = useHoverLock(0, { delay: 60 });
+  const [lit, bind, setLit] = useHoverLock(null, { delay: 60 });
 
   return (
     <div className="cc-about">
@@ -73,7 +71,7 @@ export default function About({ lang }) {
           <li
             key={p.src}
             className={`cc-polaroid${lit === i ? " is-lit" : ""}`}
-            style={{ "--tilt": `${TILT[i % TILT.length]}deg`, "--i": i }}
+            style={{ "--i": i }}
           >
             <button type="button" className="cc-polaroid-btn" {...bind(i)} onClick={() => setLit(i)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
