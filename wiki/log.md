@@ -355,3 +355,39 @@ Updates:
 - created: wiki/Amazon_retailer_venture.md (experience page)
 - created: wiki/First-principles_thinking.md (concept stub)
 - source: raw/Colar Wang Resume (1).pdf — principal source for career section
+
+## [2026-09-15] ingest | Tela (织锦) — apparel-industry agent platform
+
+- created: wiki/Tela.md
+- created: wiki/Tela.zh.md
+- added:   public/tela-logo.png
+- updated: wiki/Colar_Wang.md (subtitle, description, infobox Current role, lead, Career section, See also)
+- updated: wiki/Colar_Wang.zh.md (同上)
+- updated: wiki/index.md (Notable works; dropped stale "current" on ByteDance row)
+- note:    ByteDance / TikTok title corrected site-wide from "AI Product Operations" to "AI Product Manager" (15 occurrences, both languages)
+
+## [2026-10-08] update | ByteDance / TikTok title reverted to Product Operations
+
+- updated: wiki/ByteDance_TikTok_internship.md, wiki/ByteDance_TikTok_internship.zh.md (subtitle, infobox Role, lead, function description)
+- updated: wiki/Colar_Wang.md, wiki/Colar_Wang.zh.md (description, lead, Career)
+- updated: wiki/index.md (ByteDance row)
+- note:    reverses the 2026-09-15 change above; the actual title is "AI Product Operations Project Intern" / AI 产品运营实习生, confirmed by Colar
+
+## [2026-12-20] update | site-wide refresh from the current résumé masters
+
+Sources: résumé masters `AI PM` and `AI Engineer` (December 2026) plus the
+engineering templates' open-source line; Colar's decisions on public scope
+taken the same day.
+
+- updated: wiki/Colar_Wang.md, wiki/Colar_Wang.zh.md (subtitle, description, infobox, lead, Education, Career, Academic projects, new Open-source contributions section, See also, External links)
+- updated: wiki/Tela.md, wiki/Tela.zh.md (rewritten: enterprise AI workspace; co-founder; pilot customer named per résumé; current evaluation figures replace the September draft's 73-case set and LangGraph description)
+- updated: wiki/ByteDance_TikTok_internship.md, wiki/ByteDance_TikTok_internship.zh.md (title AI Product Intern; team Platform Responsibility, LLM Optimization and Evaluation; dates May – August 2026; four work areas described qualitatively, no internal TikTok metrics by decision)
+- updated: wiki/KitchenSurvivor.md, wiki/KitchenSurvivor.zh.md (2025–2026; status; 2,540 downloads, 100+ DAU, 25.8 percent conversion; funnel analysis replaces unsourced task-completion and active-user figures)
+- updated: wiki/China_Galaxy_Securities.md, wiki/China_Galaxy_Securities.zh.md (execution cost analysis leads; LSTM–XGBoost work and figures kept as secondary; removed the unsourced 33 percent backtest return, the 30 percent stability claim and the millisecond-scale pipeline claim)
+- updated: wiki/CITIC_Futures.md, wiki/CITIC_Futures.zh.md (Hygon equity research and DCF valuation replace strategy prototyping and compliance framing)
+- updated: wiki/University_of_Pennsylvania.md, wiki/University_of_Pennsylvania.zh.md (September 2025 – May 2027 per I-20; coursework; Stable Diffusion editing project)
+- updated: wiki/index.md
+- updated: components/WikiChrome.jsx (Tela in sidebar; footer date)
+- updated: public/Colar_Wang_Resume.pdf (AI PM master, phone number removed, rendered from a scratch copy; masters untouched)
+- unchanged by decision: /action/ comic page and its SERIOUS snapshot
+- reflowed: every wiki/*.zh.md paragraph onto one line, so markdown soft breaks no longer render as stray spaces in Chinese text (no wording changes on AgentConfig, CICC and Nottingham pages)

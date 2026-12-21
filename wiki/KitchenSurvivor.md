@@ -1,6 +1,6 @@
 ---
 title: KitchenSurvivor
-subtitle: Multimodal social AI cooking platform (2025)
+subtitle: Multimodal social AI cooking app (2025–2026)
 description: KitchenSurvivor (云端小灶) is a multimodal generative-AI iOS application and social cooking platform developed by Colar Wang for international students and overseas residents.
 infobox:
   title: KitchenSurvivor
@@ -20,7 +20,9 @@ infobox:
     - label: First released
       value: November 2025
     - label: Status
-      value: Active development
+      value: Available on the App Store; no longer in active development (since August 2026)
+    - label: Downloads
+      value: 2,540
     - label: Stack
       value: Swift / SwiftUI, FastAPI, Firebase
     - label: Models
@@ -32,8 +34,10 @@ infobox:
 **KitchenSurvivor** (Chinese: 云端小灶, lit. *"cloud-side little stove"*)
 is a multimodal generative-AI iOS application and social cooking
 platform developed by [[Colar Wang]], released on the Apple App Store
-in November 2025 and reaching over 100 ratings by April 2026.
-Positioned as an "AI Kitchen OS" for international students, it
+in November 2025. Wang designed, built and launched it on his own in
+four weeks and ran it until August 2026, by which point it had reached
+2,540 downloads, more than 100 daily active users and a download
+conversion rate of 25.8 percent. Positioned as an "AI Kitchen OS" for international students, it
 collapses four surfaces usually shipped separately — a smart fridge,
 an AI recipe generator, multimodal capture, and a geo-aware social
 feed — around a single daily decision, *"what can I eat tonight?"*.
@@ -66,10 +70,10 @@ grounds and to cut inference cost — Wang has reported roughly a 40
 percent reduction by running OCR locally and sending only the
 extracted text to the model. Recipe responses stream token-by-token
 over Server-Sent Events, which he credits with turning an initial
-twenty-second wait into a roughly three-second first answer. A
-preference-based recommender replaced manual filters, which he reports
-lifted task completion by about 25 percent, and an early
-TestFlight-driven interface redesign roughly doubled active users.
+twenty-second wait into a roughly three-second first answer, a cut of
+about 85 percent. A funnel analysis in App Store Connect exposed two
+points where new users dropped off, which he addressed with
+profile-based recommendations for users with no history yet.
 
 <figure class="figure-portrait">
   <img src="/kitchensurvivor/app-home-feed.jpg" alt="KitchenSurvivor home feed showing recipe cards filtered by school and mood" />
@@ -98,15 +102,16 @@ boundaries — unsafe food-pairing advice, allergen disclosure — that a
 generative model cannot be trusted to hold on its own. The same
 deterministic layer enforces the product's north-star metric,
 **recipe executability**: whether a generated recipe can actually be
-cooked with the ingredients the user declared, which the team reports
+cooked with the ingredients the user declared, which Wang has reported
 at roughly 95 percent. Wang has described this generate-then-verify
 split as a small-scale rehearsal of the central problem in AI trust
 and safety — turning probabilistic model output into a user-auditable
 guarantee — and has drawn a direct line from it to his
-[[ByteDance_TikTok_internship|Teen Safety work at ByteDance]].
+[[ByteDance_TikTok_internship|minor-safety work at TikTok]].
 
 ## See also
 
 - [[Colar Wang]]
+- [[Tela]]
 - [[AgentConfig]]
 - [[ByteDance_TikTok_internship]]

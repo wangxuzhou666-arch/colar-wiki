@@ -1,7 +1,7 @@
 ---
 title: China Galaxy Securities
 subtitle: Quantitative research internship of Colar Wang (2024)
-description: Colar Wang's Data Product internship on the quantitative research desk at China Galaxy Securities, Shanghai, summer 2024.
+description: Colar Wang's quantitative research internship at China Galaxy Securities, Shanghai, July to September 2024, covering execution cost analysis and return forecasting.
 infobox:
   title: China Galaxy Securities
   image: /galaxy-logo.png
@@ -17,30 +17,40 @@ infobox:
       value: July 2024 – September 2024
     - label: Focus
       value: |
-        LSTM–XGBoost trading system,
-        real-time feature engineering,
-        model validation
+        Execution cost analysis,
+        return forecasting (LSTM and XGBoost)
 ---
 
 In the summer of 2024, [[Colar Wang]] served as a **Quantitative
 Research Intern** at **China Galaxy Securities Co., Ltd.** in
-Shanghai. The internship, which ran from July to September 2024,
-was Wang's principal exposure to institutional quantitative research
-and directly informed the validation-oriented engineering style he
-has carried into his subsequent AI product work.
+Shanghai. The internship, which ran from July to September 2024, was
+Wang's principal exposure to institutional quantitative research.
 
 ## Work
 
-Wang's work at Galaxy Securities centered on three related threads:
+### Execution cost analysis
 
-### Hybrid LSTM–XGBoost trading system
+Wang's principal project compared the trading cost of two execution
+algorithms across about 40,000 orders. On raw figures the first
+algorithm appeared about 0.38 percent cheaper. Once order size,
+volatility and spread were controlled for with regression models, the
+comparison reversed: the second algorithm cost about 0.84 percent less
+of trade value.
 
-Wang worked on productizing a hybrid **LSTM–XGBoost** modeling
-framework into an automated trading system, combining sequence-learning
-signals (LSTM) with tabular gradient boosting (XGBoost) to capture
-non-linear intraday patterns. A simulated backtest of the framework on
-historical data returned approximately 33 percent over the
-Q3 2024 backtest window.
+Wang also corrected a cost metric that had let partially filled orders
+look cheaper than they were. On the corrected basis he estimated
+potential savings of about CNY 5.5 billion from rerouting the first
+algorithm's orders to the second, and confirmed the gap with a
+separate machine-learning model.
+
+### Return forecasting
+
+Wang also worked on a hybrid **LSTM–XGBoost** model for equity return
+forecasting, combining sequence-learning signals (LSTM) with tabular
+gradient boosting (XGBoost). The work covered data cleaning,
+exploratory analysis, feature engineering and backtesting, with
+validation by time-series cross-validation and regime-aware stress
+testing.
 
 <figure>
   <img src="/galaxy/eda-returns.png" alt="Boxplot of log returns and AAPL return distribution against a normal reference" />
@@ -52,38 +62,24 @@ Q3 2024 backtest window.
   <figcaption>Held-out test prediction of AAPL closing price (red, terminal value $157.57) against the validation series (blue) with a one-σ band, with the model's reported mean absolute error of 4.51 over a 28-trading-day window.</figcaption>
 </figure>
 
-### Real-time feature engineering
-
-He also architected a seven-module data ingestion pipeline intended to
-normalize multi-source market feeds and resolve latency bottlenecks in
-real-time feature engineering, enabling millisecond-scale model
-inference.
-
 <figure>
   <img src="/galaxy/feature-importance.png" alt="XGBoost feature importance ranking by F-score" />
-  <figcaption>XGBoost feature-importance ranking (F-score) across the engineered candlestick and time-of-day feature set. Top-ranked features are concentrated in the rolling-window candlestick block (f55, f40, f39), validating the candlestick feature design.</figcaption>
+  <figcaption>XGBoost feature-importance ranking (F-score) across the engineered candlestick and time-of-day feature set. Top-ranked features are concentrated in the rolling-window candlestick block (f55, f40, f39).</figcaption>
 </figure>
-
-### Validation and stress testing
-
-Wang further introduced validation protocols including **time-series
-cross-validation** and **regime-aware stress testing**. According to
-internal measurements these protocols improved forecasting stability
-by roughly 30 percent under volatile market conditions.
 
 ## Influence on later work
 
-Wang has cited this internship as a formative experience in
-validation-first engineering practice, and has drawn a direct line
-from the regime-aware stress testing done at Galaxy Securities to the
-[[KitchenSurvivor|dual-layer verification protocol]] he later
-developed for KitchenSurvivor, and to the evaluation orientation he
-expects to bring to his [[ByteDance_TikTok_internship|Teen Safety
-role at ByteDance]].
+The execution cost analysis turned on a single point: a raw difference
+between two options can reverse once the factors that differ between
+them are controlled for. The same check runs through Wang's later
+work, from his stage-by-stage analysis of missed cases during his
+[[ByteDance_TikTok_internship|internship at TikTok]] to the regression
+gate that decides model changes in [[Tela]].
 
 ## See also
 
 - [[Colar Wang]]
+- [[CITIC_Futures]]
 - [[University of Nottingham]] — concurrent institution
-- [[KitchenSurvivor]]
 - [[ByteDance_TikTok_internship]]
+- [[Tela]]
