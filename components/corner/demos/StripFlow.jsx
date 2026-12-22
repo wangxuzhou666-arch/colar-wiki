@@ -80,6 +80,7 @@ export default function StripFlow({ lang }) {
     const box = boxRef.current;
     if (!box) return;
     const measure = () => {
+      if (!stripRef.current) return; // 切走时监听会晚一步触发，这时画面已经拆掉了
       const b = box.getBoundingClientRect();
       const top = stripRef.current.getBoundingClientRect().top - b.top;
       const shown = termRefs.current
