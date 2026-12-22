@@ -1,19 +1,20 @@
 "use client";
 
-// Tela 回放（仿真客户，样例数据）：提问逐字打出，六个步骤依次跑完，每一步的产出在下面的舞台上展开：
-// 客户模型连上三层数据 → 三张分析卡 → 12 款按客户方向分组 → 3 张图片卡片逐张显影 → 回答逐词输出并附上 PDF。
-// 第一次进入视口自动播放。跑过的步骤可以点开回看产出，卡片可以翻面看「改了什么」。
-// 提问和回答的气泡从一开始就占好位置，回放过程中窗口高度不跳。
+// Tela 回放（客户是仿真的优衣库，数字全部虚构，顶栏一直标着）：提问逐字打出，六个步骤依次跑完，
+// 每一步的产出在舞台上用图说话：客户模型的三层数据接进 Tela → 订单构成和面料小样 → 9 款按方向排开、
+// 选中的留亮 → 3 张图片卡片逐张显影 → 一句回答附上 PDF。
+// 第一次进入视口自动播放。跑过的步骤可以点开回看，卡片可以翻面看改动和证据。
+// 提问和回答从一开始就占好位置，回放过程中窗口高度不跳；回答出来之前，它的位置上是三个跳动的点。
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { TELA_FLOW, TELA_FLOW_UI, TELA_FLOW_VIEWS, pickArt } from "@/lib/corner-demos";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FABRIC_ART, TELA_FLOW, TELA_FLOW_UI, TELA_FLOW_VIEWS, styleArt } from "@/lib/corner-demos";
 import { POP, TICK, useSound } from "../Sound";
-import Garment from "./Garment";
+import Garment, { Swatch } from "./Garment";
 
 const noop = () => {};
 
 // 前五步各在舞台上停多久（毫秒）；最后一步的长度由回答输出的时长决定。
-const STEP_MS = [900, 1400, 1800, 1800, 2500];
+const STEP_MS = [1100, 1500, 2000, 2100, 2500];
 const CARD_FIRST = 1050; // 进入出图这一步后，第一张卡显影完成的时间
 const CARD_GAP = 550; // 卡片之间的显影间隔
 const START = { typed: 0, step: -1, done: 0, cards: 0, words: 0, end: false };
@@ -30,109 +31,111 @@ function Check() {
   );
 }
 
-// 客户模型：左边是 Mizuhane 的三层数据，连线把它们接到右边的 Tela。
-function ModelView({ model, ui, linking, linked }) {
+// 三层数据的图标：公司（楼）、订单（单据）、预测（走势）
+const LAYER_ICONS = [
+  "M5 21V4h9v17M14 10h5v11M3 21h18M8 8h3M8 12h3M8 16h3",
+  "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
+  "M4 4v16h16M8 15l4-5 3 3 5-7M16 6h4v4",
+];
+
+// 扇形连线：客户 → 三层数据是散开，三层数据 → Tela 是收拢。桌面横着走，手机竖着走，两套路径用 CSS 切换。
+const LANES = [16.7, 50, 83.3];
+function Fan({ gather }) {
+  const across = (y) => (gather ? `M0 ${y}C55 ${y} 45 50 100 50` : `M0 50C55 50 45 ${y} 100 ${y}`);
+  const down = (x) => (gather ? `M${x} 0C${x} 55 50 45 50 100` : `M50 0C50 55 ${x} 45 ${x} 100`);
+  return (
+    <span className={`cc-tf-fan${gather ? " is-gather" : ""}`} aria-hidden="true">
+      {[across, down].map((draw, k) => (
+        <svg key={k} className={k ? "is-down" : "is-across"} viewBox="0 0 100 100" preserveAspectRatio="none">
+          {LANES.map((n) => (
+            <path key={n} d={draw(n)} vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function ModelView({ model, linking, linked }) {
   return (
     <div className={`cc-tf-model${linking ? " is-linking" : ""}${linked ? " is-linked" : ""}`}>
-      <div className="cc-tf-frame" aria-hidden="true" />
-      <div className="cc-tf-brand">
-        <span className="cc-tf-mz" aria-hidden="true">
-          MZ
-        </span>
-        <span>
-          <span className="cc-tf-brand-name">{model.name}</span>
-          <span className="cc-tf-brand-sub">{model.sub}</span>
-        </span>
-      </div>
-      {model.layers.map(([name, desc], i) => (
-        <Fragment key={name}>
-          <p className="cc-tf-layer" style={{ "--i": i, gridRow: i + 2 }}>
-            <span className="cc-tf-dot" aria-hidden="true" />
-            <b>{name}</b>
-            <span>{desc}</span>
-          </p>
-          <span className="cc-tf-wire" style={{ "--i": i, gridRow: i + 2 }} aria-hidden="true" />
-        </Fragment>
-      ))}
-      <div className="cc-tf-node">
+      <p className="cc-tf-brand">
+        <b>{model.name}</b>
+        <span>{model.sub}</span>
+      </p>
+      <Fan />
+      <ul className="cc-tf-layers">
+        {model.layers.map((name, i) => (
+          <li key={name} style={{ "--i": i }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={LAYER_ICONS[i]} />
+            </svg>
+            {name}
+          </li>
+        ))}
+      </ul>
+      <Fan gather />
+      <p className="cc-tf-node">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/tela-logo.png" alt="" width="44" height="44" />
-        <span className="cc-tf-node-name">Tela</span>
-        {linking && <span className="cc-tf-node-status">{linked ? ui.connected : ui.connecting}</span>}
-      </div>
+        <img src="/tela-logo.png" alt="" width="64" height="64" />
+        <b>Tela</b>
+      </p>
     </div>
   );
 }
 
-// 分析：客群画像（公开资料和业务员各一句）、在卖什么、算法预测三张卡。
-function Bars({ rows }) {
-  return (
-    <ul className="cc-tf-bars">
-      {rows.map(([label, pct], j) => (
-        <li key={label} style={{ "--w": pct / 100, "--j": j }}>
-          <span className="cc-tf-bar-name">{label}</span>
-          <b>{pct}%</b>
-          <span className="cc-tf-bar" aria-hidden="true">
-            <i />
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function InsightsView({ insights }) {
-  const { segment, sell, forecast } = insights;
+// 分析：左边衣服站在柱子上（订单构成），右边三块面料小样（可能续单的把握）。
+function InsightsView({ mix, forecast }) {
   return (
     <div className="cc-tf-insights">
-      <article className="cc-tf-card" style={{ "--i": 0 }}>
-        <h4>{segment.title}</h4>
-        {segment.quotes.map(([source, text]) => (
-          <figure key={source} className="cc-tf-quote">
-            <blockquote>{text}</blockquote>
-            <figcaption>{source}</figcaption>
-          </figure>
-        ))}
-      </article>
-      <article className="cc-tf-card" style={{ "--i": 1 }}>
-        <h4>{sell.title}</h4>
-        <Bars rows={sell.rows} />
-        <p className="cc-tf-foot">{sell.foot}</p>
-      </article>
-      <article className="cc-tf-card" style={{ "--i": 2 }}>
+      <section className="cc-tf-panel is-sky">
+        <h4>{mix.title}</h4>
+        <ul className="cc-tf-podium">
+          {mix.rows.map(([id, pct], i) => (
+            <li key={id} style={{ "--h": pct / mix.rows[0][1], "--i": i }}>
+              <Garment {...styleArt(id)} standing />
+              <span className="cc-tf-column">
+                <b>{pct}%</b>
+              </span>
+              <span className="cc-tf-cap">{mix.names[i]}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="cc-tf-panel is-blush">
         <h4>{forecast.title}</h4>
-        <p className="cc-tf-big">
-          <b>{forecast.big}</b> {forecast.bigLabel}
-        </p>
-        <Bars rows={forecast.rows} />
-        <p className="cc-tf-foot">{forecast.foot}</p>
-      </article>
+        <ul className="cc-tf-swatches">
+          {forecast.rows.map(([key, pct], i) => (
+            <li key={key} style={{ "--i": i }}>
+              <Swatch {...FABRIC_ART[key]} />
+              <span className="cc-tf-cap">{forecast.names[i]}</span>
+              <b>{pct}%</b>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
 
-// 找款式：12 款按客户的方向分组，可信度强的涂实；最后推荐的 3 款圈出来。
+const TINTS = ["is-sky", "is-sun", "is-blush"];
+
+// 找款式：三个方向各三款，选中的那款放大留亮，另外两款退后。
 function StylesView({ directions, picks, ui }) {
   const picked = new Set(picks.map((p) => p.id));
-  const offsets = directions.reduce((acc, d, i) => [...acc, i ? acc[i - 1] + directions[i - 1].styles.length : 0], []);
   return (
     <div className="cc-tf-dirs">
       {directions.map((d, di) => (
-        <section key={d.name} className="cc-tf-dir">
-          <h4>
-            {d.name} <span>{d.styles.length}</span>
-          </h4>
-          <ul>
-            {d.styles.map(([id, name, level], si) => (
-              <li
-                key={id}
-                className={`cc-tf-style is-${level.toLowerCase()}${picked.has(id) ? " is-picked" : ""}`}
-                style={{ "--n": offsets[di] + si }}
-              >
-                <span className="cc-tf-style-id">{id}</span>
-                <span className="cc-tf-style-name">{name}</span>
-                <span className="cc-tf-level">{ui.strength[level]}</span>
-                {picked.has(id) && <span className="sr-only">, {ui.picked}</span>}
+        <section key={d.name} className={`cc-tf-panel ${TINTS[di]}`}>
+          <h4>{d.name}</h4>
+          <ul className="cc-tf-rack">
+            {d.styles.map(([id, name], si) => (
+              <li key={id} className={picked.has(id) ? "is-picked" : undefined} style={{ "--n": di * 3 + si }} title={name}>
+                <Garment {...styleArt(id)} />
+                <span className="sr-only">
+                  {name}
+                  {picked.has(id) && `, ${ui.picked}`}
+                </span>
               </li>
             ))}
           </ul>
@@ -142,70 +145,68 @@ function StylesView({ directions, picks, ui }) {
   );
 }
 
-// 图片卡片：正面是款式图、面料和三路证据，翻面是相对往季改了什么。
+// 图片卡片：正面只有款式图、别在图上的面料小样和两个名字；背面是改动和三路证据。整张正面都能点开背面。
 function PickCard({ pick, ui, ready, index, onFlip }) {
   const [flipped, setFlipped] = useState(false);
-  const art = pickArt(pick.id);
+  const cardRef = useRef(null);
+  // 翻面后按钮换了一个，键盘焦点跟过去，不然会掉回页面开头
   const flip = (value) => {
     setFlipped(value);
     onFlip();
+    requestAnimationFrame(() => {
+      cardRef.current?.querySelector(value ? ".cc-pick-back button" : ".cc-pick-front button")?.focus({ preventScroll: true });
+    });
   };
   return (
-    <li className={`cc-pick${ready ? " is-ready" : ""}${flipped ? " is-flipped" : ""}`} style={{ "--i": index }}>
+    <li
+      ref={cardRef}
+      className={`cc-pick${ready ? " is-ready" : ""}${flipped ? " is-flipped" : ""}`}
+      style={{ "--i": index }}
+    >
       <div className="cc-pick-inner">
         <div className="cc-pick-face cc-pick-front" inert={flipped || undefined}>
-          <div className="cc-pick-img">
-            <Garment kind={art.kind} fill={art.fill} detail={art.detail} label={pick.name} />
+          <div className={`cc-pick-img ${TINTS[index]}`}>
+            <Garment {...styleArt(pick.id)} label={pick.name} />
             {!ready && <span className="cc-pick-gen">{ui.generating}</span>}
           </div>
           <div className="cc-pick-body">
-            <p className="cc-pick-tags">
-              <span className="cc-pick-tier">{pick.tier}</span>
-              <span>{pick.direction}</span>
-            </p>
+            <Swatch {...FABRIC_ART[pick.fabric[0]]} />
             <h4 className="cc-pick-name">{pick.name}</h4>
-            <p className="cc-pick-fabric">
-              <b>{pick.fabric.no}</b> {pick.fabric.name}
-              <span>
-                {pick.fabric.composition}, {`${pick.fabric.gsm}\u00a0${ui.gsm}`}
-              </span>
-            </p>
-            <ul className="cc-pick-ev" aria-label={ui.evidence}>
-              {pick.evidence.map(([route, level, fact]) => (
-                <li key={route} title={`${ui.routes[route]}: ${ui.strength[level]}`}>
-                  <i className={`cc-light is-${level.toLowerCase()}`} aria-hidden="true" />
-                  <span>
-                    <span className="sr-only">
-                      {ui.routes[route]}, {ui.strength[level]}:{" "}
-                    </span>
-                    {fact}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <p className="cc-pick-fabric">{pick.fabric[1]}</p>
             <button type="button" className="cc-pick-flip" disabled={!ready} onClick={() => flip(true)}>
-              {ui.changes}
+              {ui.details}
             </button>
           </div>
         </div>
-        <div className="cc-pick-face cc-pick-back" inert={!flipped || undefined}>
+        <div className={`cc-pick-face cc-pick-back ${TINTS[index]}`} inert={!flipped || undefined}>
           <h4 className="cc-pick-name">{pick.name}</h4>
-          <p className="cc-pick-line">{pick.oneLiner}</p>
-          <dl className="cc-pick-mods">
-            {pick.mods.map(([part, from, to]) => (
-              <div key={part}>
-                <dt>{part}</dt>
-                <dd>
-                  <s>{from}</s>
-                  <span className="cc-pick-to">
-                    <span aria-hidden="true">→</span>
-                    <span className="sr-only">{ui.to}</span>
-                  </span>
-                  {to}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="cc-pick-mods">
+            <h5>{ui.changes}</h5>
+            <dl>
+              {pick.mods.map(([part, from, to]) => (
+                <div key={part}>
+                  <dt>{part}</dt>
+                  <dd>
+                    <s>{from}</s>
+                    <span className="sr-only"> {ui.to} </span>
+                    <b>{to}</b>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="cc-pick-ev">
+            <h5>{ui.evidence}</h5>
+            <ul>
+              {pick.evidence.map(([route, level]) => (
+                <li key={route}>
+                  {ui.routes[route]}
+                  <i className={`cc-light is-${level.toLowerCase()}`} aria-hidden="true" />
+                  <span className="sr-only">: {ui.strength[level]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
           <button type="button" className="cc-pick-flip" onClick={() => flip(false)}>
             {ui.back}
           </button>
@@ -310,13 +311,8 @@ export default function TelaFlow({ lang }) {
   const viewStep = chosen ?? (shown.step >= 0 ? shown.step : null);
   const view = viewStep === null ? null : TELA_FLOW_VIEWS[viewStep];
   const typing = shown.typed > 0 && shown.typed < question.length;
-  const longest = flow.steps.reduce((a, s) => ((s.label + s.note).length > (a.label + a.note).length ? s : a));
-  const head = (s) => (
-    <p className="cc-tf-head">
-      <b>{s.label}</b>
-      <span>{s.note}</span>
-    </p>
-  );
+  const longest = flow.steps.reduce((a, x) => (x.label.length > a.label.length ? x : a));
+  const head = (x) => <p className="cc-tf-head">{x.label}</p>;
 
   return (
     <div className="cc-tela cc-tf" ref={rootRef}>
@@ -368,12 +364,16 @@ export default function TelaFlow({ lang }) {
           })}
         </ol>
 
-        <div className={`cc-tf-stage${view ? "" : " is-idle"}`}>
-          {/* 看不见的撑高层：三个较高的画面叠在一起，舞台高度取其中最高的，换画面、换语言、换屏宽都不跳 */}
+        <div className="cc-tf-stage">
+          {/* 看不见的撑高层：四个画面叠在一起，舞台高度取其中最高的，换画面、换语言、换屏宽都不跳 */}
           <div className="cc-tf-sizer" aria-hidden="true" inert>
             <div className="cc-tf-view">
               {head(longest)}
-              <InsightsView insights={flow.insights} />
+              <ModelView model={flow.model} />
+            </div>
+            <div className="cc-tf-view">
+              {head(longest)}
+              <InsightsView mix={flow.mix} forecast={flow.forecast} />
             </div>
             <div className="cc-tf-view">
               {head(longest)}
@@ -392,9 +392,9 @@ export default function TelaFlow({ lang }) {
             <div className="cc-tf-view" key={view}>
               {head(flow.steps[viewStep])}
               {view === "model" && (
-                <ModelView model={flow.model} ui={ui} linking={shown.step >= 1} linked={shown.done >= 2} />
+                <ModelView model={flow.model} linking={shown.step >= 1} linked={shown.done >= 2} />
               )}
-              {view === "insights" && <InsightsView insights={flow.insights} />}
+              {view === "insights" && <InsightsView mix={flow.mix} forecast={flow.forecast} />}
               {view === "styles" && <StylesView directions={flow.directions} picks={flow.picks} ui={ui} />}
               {view === "cards" && (
                 <ul className="cc-picks">
@@ -414,7 +414,12 @@ export default function TelaFlow({ lang }) {
           )}
         </div>
 
-        <div className={`cc-msg cc-msg--bot cc-tf-answer${shown.words ? " is-on" : ""}`}>
+        <div className={`cc-msg cc-msg--bot cc-tf-answer${shown.words ? " is-on" : shown.step >= 0 ? " is-thinking" : ""}`}>
+          <span className="cc-tf-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
           <p>
             {tokens.slice(0, shown.words).join("")}
             <span className="cc-tf-ghost" aria-hidden="true">
@@ -425,10 +430,7 @@ export default function TelaFlow({ lang }) {
             <span className="cc-tf-pdf" aria-hidden="true">
               PDF
             </span>
-            <span>
-              <b>{flow.file.name}</b>
-              <span>{flow.file.meta}</span>
-            </span>
+            {flow.file}
           </p>
         </div>
       </div>

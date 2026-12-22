@@ -1340,366 +1340,286 @@ body:has(.cc) {
 .is-viewed .cc-tf-mark { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--red); }
 .is-viewed .cc-tf-short { text-decoration: underline 2.5px var(--red); text-underline-offset: 3px; }
 
-/* 舞台：显示所选步骤的产出，内容在剩下的空间里垂直居中 */
-.cc-tf-stage {
-  display: grid;
-  padding: 0.85rem 0.9rem 1rem;
-  border: 2.5px solid var(--ink);
-  border-radius: 10px;
-  background: var(--white);
-  transition: border-color 0.25s, background-color 0.25s;
-}
-.cc-tf-stage.is-idle { border-color: transparent; background-color: transparent; }
+/* 舞台：不再套一层框，每一步的面板直接摆在纸面上 */
+.cc-tf-stage,
+.cc-tf-sizer { display: grid; }
 .cc-tf-stage > *,
-.cc-tf-sizer > * { grid-area: 1 / 1; }
-.cc-tf-sizer { display: grid; visibility: hidden; pointer-events: none; }
+.cc-tf-sizer > * { grid-area: 1 / 1; min-width: 0; }
+.cc-tf-sizer { visibility: hidden; pointer-events: none; }
 .cc-tf-sizer * { animation: none !important; }
 .cc-tf-view { display: flex; flex-direction: column; min-width: 0; animation: cc-swap 0.35s var(--spring) both; }
-.cc-tf-sizer .cc-tf-view { animation: none; }
-.cc-tf-view > :not(.cc-tf-head) { margin-block: auto; }
-.cc-tf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; margin: 0 0 0.85rem; }
-.cc-tf-head b { font-size: 1rem; font-weight: 800; }
-.cc-tf-head span { color: var(--ink-soft); font-family: var(--hand); font-size: 0.88rem; }
+.cc-tf-head { margin: 0.2rem 0 0.9rem; font-size: 1.3rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
+.cc-tf-view > :not(.cc-tf-head) { flex: 1; }
 
-/* 客户模型：左边三层数据，虚线把它们接到右边的 Tela，接通后一直往右流 */
-.cc-tf-model {
-  display: grid;
-  grid-template-columns: minmax(0, 23rem) minmax(2.5rem, 1fr) auto;
-  align-items: center;
-  width: 100%;
-  max-width: 40rem;
-  margin-inline: auto;
-}
-.cc-tf-frame {
-  grid-column: 1;
-  grid-row: 1 / span 4;
-  align-self: stretch;
+/* 三种底色贯穿始终：同一个方向在选款、出图、翻面里都是同一个颜色 */
+.cc-tf .is-sky { --tint: #cfe3f7; }
+.cc-tf .is-sun { --tint: var(--yellow-hi); }
+.cc-tf .is-blush { --tint: #f9cdc3; }
+.cc-tf-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.8rem 0.9rem 0.9rem;
   border: 2.5px solid var(--ink);
-  border-radius: 10px;
-  background: var(--white);
+  border-radius: 14px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 1.6px, transparent 2px) 0 0 / 12px 12px, var(--tint);
   box-shadow: 4px 4px 0 var(--ink);
 }
+.cc-tf-panel h4 { margin: 0 0 0.6rem; font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+
+/* 客户模型：客户散开成三层数据，再收拢进 Tela；接通后光点往右流，Tela 亮起来 */
+.cc-tf-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(2.5rem, 0.55fr) auto minmax(2.5rem, 0.55fr) auto;
+  align-items: center;
+}
 .cc-tf-brand {
-  grid-column: 1;
-  grid-row: 1;
+  display: grid;
+  place-content: center;
+  gap: 0.35rem;
+  min-height: 11rem;
+  margin: 0;
+  padding: 1rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--red);
+  color: var(--white);
+  text-align: center;
+  animation: cc-pop 0.45s var(--spring) both;
+}
+.cc-tf-brand b { font-size: 1.9rem; font-weight: 800; line-height: 1.05; }
+.cc-tf-brand span { font-size: 0.85rem; opacity: 0.8; }
+.cc-tf-layers { list-style: none; display: grid; gap: 0.8rem; height: 16rem; margin: 0; padding: 0; }
+.cc-tf-layers li {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.75rem 0.85rem 0.6rem;
-  border-bottom: 2px dashed rgb(26 34 56 / 0.3);
-}
-.cc-tf-mz {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: #5b5550;
-  color: var(--white);
-  font-size: 0.92rem;
+  padding: 0 1.1rem 0 0.9rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 3px 3px 0 var(--ink);
   font-weight: 800;
+  animation: cc-pop 0.4s calc(0.25s + var(--i) * 0.12s) var(--spring) both;
+  transition: background-color 0.3s calc(var(--i) * 0.15s);
 }
-.cc-tf-brand-name { display: block; font-size: 1.05rem; font-weight: 800; }
-.cc-tf-brand-sub { display: block; color: var(--ink-soft); font-size: 0.8rem; }
-.cc-tf-layer {
-  grid-column: 1;
-  display: grid;
-  grid-template-columns: auto 4.6rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.42rem 0.85rem;
-  font-size: 0.85rem;
-  line-height: 1.3;
-}
-.cc-tf-layer:last-of-type { padding-bottom: 0.8rem; }
-.cc-tf-layer b { font-weight: 800; }
-.cc-tf-layer span:last-child { color: var(--ink-soft); }
-.cc-tf-dot { width: 0.72rem; height: 0.72rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
-.is-linked .cc-tf-dot { background: var(--red); }
-.is-linking .cc-tf-dot { animation: cc-tf-light 0.3s calc(0.2s + var(--i) * 0.3s) both; }
-.cc-tf-wire {
-  grid-column: 2;
-  height: 3px;
-  background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 12px) 0 0 / 12px 3px;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.is-linked .cc-tf-wire { transform: none; }
-.is-linking .cc-tf-wire { animation: cc-tf-draw 0.35s calc(var(--i) * 0.3s) var(--out3) forwards, cc-tf-flow 0.5s linear infinite; }
+.is-linking .cc-tf-layers li { background: var(--yellow-hi); }
+.cc-tf-layers svg { flex: none; width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cc-tf-fan { align-self: center; height: 16rem; }
+.cc-tf-fan svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cc-tf-fan .is-down { display: none; }
+.cc-tf-fan path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 9; animation: cc-tf-run 0.5s linear infinite; }
+.cc-tf-fan.is-gather path { stroke: rgb(26 34 56 / 0.25); animation: none; }
+.is-linking .cc-tf-fan.is-gather path { stroke: var(--red); stroke-width: 4; animation: cc-tf-run 0.4s linear infinite; }
 .cc-tf-node {
-  grid-column: 3;
-  grid-row: 2 / span 3;
   display: grid;
   justify-items: center;
-  gap: 0.15rem;
-  min-width: 6.2rem;
-  padding: 0.6rem 0.7rem;
-  border: 2.5px solid var(--ink);
-  border-radius: 12px;
-  background: var(--yellow-hi);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.cc-tf-node img { width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 10px; }
-.cc-tf-node-name { font-weight: 800; }
-.cc-tf-node-status { color: var(--ink-soft); font-size: 0.74rem; font-weight: 700; }
-.is-linked .cc-tf-node-status { color: var(--ink); }
-.is-linked .cc-tf-node { animation: cc-stamp 0.45s var(--spring); }
-
-/* 分析：三张卡依次弹出，条形图从左长出来 */
-.cc-tf-insights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
-.cc-tf-card {
-  padding: 0.75rem 0.85rem 0.8rem;
-  border: 2.5px solid var(--ink);
-  border-radius: 10px;
-  background: var(--white);
-  box-shadow: 4px 4px 0 var(--ink);
-  animation: cc-pop 0.45s calc(var(--i) * 0.3s) var(--spring) both;
-}
-.cc-tf-card h4,
-.cc-tf-dir h4 { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 800; line-height: 1.25; }
-.cc-tf-card h4::before {
-  content: "";
-  display: inline-block;
-  width: 0.8rem;
-  height: 0.22rem;
-  margin-right: 0.4rem;
-  vertical-align: 0.2em;
-  background: var(--red);
-}
-.cc-tf-quote { margin: 0; }
-.cc-tf-quote + .cc-tf-quote { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 2px dashed rgb(26 34 56 / 0.25); }
-.cc-tf-quote blockquote { margin: 0; font-family: var(--hand); font-size: 0.9rem; line-height: 1.38; text-wrap: pretty; }
-.cc-tf-quote figcaption { margin-top: 0.2rem; color: var(--ink-soft); font-size: 0.72rem; font-weight: 700; }
-.cc-tf-bars { list-style: none; display: grid; gap: 0.5rem; margin: 0 0 0.55rem; padding: 0; }
-.cc-tf-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.5rem; font-size: 0.8rem; line-height: 1.25; }
-.cc-tf-bars b { font-weight: 800; }
-.cc-tf-bar {
-  position: relative;
-  display: block;
-  height: 0.6rem;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper);
-}
-.cc-tf-bar { grid-column: 1 / -1; }
-.cc-tf-bar-name { min-width: 0; }
-.cc-tf-bar i {
-  display: block;
-  width: calc(var(--w) * 100%);
-  height: 100%;
-  background: var(--red);
-  transform-origin: left;
-  animation: cc-tf-grow 0.6s calc(0.35s + var(--j) * 0.12s) var(--out3) both;
-}
-.cc-tf-foot { margin: 0; color: var(--ink-soft); font-size: 0.76rem; line-height: 1.35; text-wrap: pretty; }
-.cc-tf-big { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; font-size: 0.82rem; font-weight: 700; line-height: 1.25; }
-.cc-tf-card:nth-child(3) .cc-tf-bar i { background: var(--ink); animation-delay: calc(0.95s + var(--j) * 0.12s); }
-.cc-tf-big b { flex: none; color: var(--red); font-family: var(--display); font-size: 2.7rem; font-weight: 400; line-height: 0.85; }
-
-/* 找款式：按客户方向分四列，可信度强的涂黄，最后选中的三款圈红 */
-.cc-tf-dirs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0 0.65rem; }
-.cc-tf-dir { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; }
-.cc-tf-dir h4 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   gap: 0.4rem;
-  margin-bottom: 0.45rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 2.5px solid var(--ink);
-}
-.cc-tf-dir h4 span { color: var(--ink-soft); }
-.cc-tf-dir ul { list-style: none; display: grid; align-content: start; gap: 0.4rem; margin: 0; padding: 0; }
-.cc-tf-style {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.1rem 0.4rem;
-  padding: 0.38rem 0.45rem;
-  border: 2px solid var(--ink);
-  border-radius: 7px;
+  margin: 0;
+  padding: 1.1rem 1.2rem 0.9rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
   background: var(--white);
-  font-size: 0.76rem;
-  line-height: 1.25;
-  animation: cc-tf-in 0.3s calc(var(--n) * 0.06s) var(--spring) both;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-size: 1.15rem;
+  transition: background-color 0.3s;
 }
-.cc-tf-style.is-strong { background: var(--yellow-hi); }
-.cc-tf-style.is-weak { border-style: dashed; }
-.cc-tf-style-id {
-  grid-row: 1 / span 2;
-  align-self: start;
-  padding: 0.05rem 0.28rem;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--white);
-  font-size: 0.68rem;
-  font-weight: 800;
+.cc-tf-node img { width: 64px; height: 64px; border: 2.5px solid var(--ink); border-radius: 14px; }
+.is-linked .cc-tf-node { background: var(--yellow); animation: cc-stamp 0.45s var(--spring); }
+
+/* 分析：衣服站在柱子上，面料剪成小样 */
+.cc-tf-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cc-tf-panel .cc-garment { display: block; width: auto; height: 100%; max-width: 100%; }
+.cc-tf-podium { list-style: none; flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 0.6rem; margin: 0; padding: 0; }
+.cc-tf-podium li { display: grid; justify-items: center; }
+.cc-tf-podium .cc-garment { height: 6.4rem; margin-bottom: -1px; animation: cc-tf-land 0.45s calc(0.45s + var(--i) * 0.12s) var(--spring) both; }
+.cc-tf-podium .cc-tf-cap { margin-top: 0.4rem; }
+.cc-tf-column {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--h) * 8.6rem);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--white);
+  transform-origin: bottom;
+  animation: cc-tf-rise 0.5s calc(var(--i) * 0.12s) var(--out3) both;
 }
-.cc-tf-style-name { font-weight: 700; }
-.cc-tf-level { color: var(--ink-soft); font-size: 0.7rem; font-weight: 700; }
-.cc-tf-style.is-picked {
-  box-shadow: 0 0 0 2.5px var(--red);
-  animation: cc-tf-in 0.3s calc(var(--n) * 0.06s) var(--spring) both, cc-tf-pick 0.5s 1.15s var(--spring) both;
-}
-.cc-tf-style.is-picked::after {
+.cc-tf-podium li:first-child .cc-tf-column { background: var(--red); color: var(--white); }
+.cc-tf-column b,
+.cc-tf-swatches b { font-family: var(--display); font-size: 1.7rem; font-weight: 400; line-height: 1; }
+.cc-tf-cap { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+.cc-tf-swatches { list-style: none; flex: 1; display: grid; align-content: space-around; gap: 0.5rem; margin: 0; padding: 0; }
+.cc-tf-swatches li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; animation: cc-tf-in 0.35s calc(0.35s + var(--i) * 0.14s) var(--spring) both; }
+.cc-tf-swatches .cc-swatch { width: 4.6rem; height: 4.6rem; rotate: calc((var(--i) - 1) * 5deg); }
+.cc-swatch { flex: none; filter: drop-shadow(2px 2px 0 rgb(26 34 56 / 0.3)); }
+
+/* 选款：每个方向三款，挑中的占大位、盖上勾，另外两款退到下面变淡 */
+.cc-tf-dirs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.cc-tf-rack { list-style: none; flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) 5rem; gap: 0.7rem; margin: 0; padding: 0; }
+.cc-tf-rack li { position: relative; display: grid; place-items: center; min-height: 0; animation: cc-pop 0.35s calc(var(--n) * 0.07s) var(--spring) both; }
+.cc-tf-rack li .cc-garment { height: 5rem; opacity: 0.45; animation: cc-tf-fade 0.4s 1s both; }
+.cc-tf-rack .is-picked { grid-column: 1 / -1; min-height: 11rem; }
+.cc-tf-rack .is-picked .cc-garment { height: 11rem; opacity: 1; animation: cc-tf-choose 0.5s 1s var(--spring) both; }
+.cc-tf-rack .is-picked::after {
   content: "";
   position: absolute;
-  top: -0.5rem;
-  right: -0.5rem;
-  width: 1.15rem;
-  height: 1.15rem;
-  border: 2px solid var(--ink);
+  top: 0;
+  right: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2.5px solid var(--ink);
   border-radius: 50%;
   background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 2.8L12.5 5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 75% no-repeat;
-  animation: cc-pop 0.4s 1.2s var(--spring) both;
+  animation: cc-pop 0.4s 1.15s var(--spring) both;
 }
 
-/* 图片卡片：款式图先糊着、扫描线扫过，生成好了再显影；按钮把卡片翻到背面 */
-.cc-picks { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 0; padding: 0; }
-.cc-pick { perspective: 900px; animation: cc-pop 0.45s calc(var(--i) * 0.12s) var(--spring) both; }
-.cc-pick-inner { display: grid; height: 100%; transform-style: preserve-3d; transition: transform 0.55s var(--spring); }
-.cc-pick.is-flipped .cc-pick-inner { transform: rotateY(180deg); }
+.cc-garment .g-ink { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.cc-garment .g-line { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cc-garment .g-shine { fill: none; stroke: var(--white); stroke-opacity: 0.28; stroke-width: 2.4; stroke-linecap: round; }
+
+/* 图片卡片：款式图先糊着、扫描线扫过，生成好了再显影，面料小样盖上去；点卡片翻到背面 */
+.cc-picks { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; }
+.cc-pick { animation: cc-pop 0.45s calc(var(--i) * 0.12s) var(--spring) both; }
+.cc-pick-inner { display: grid; height: 100%; }
 .cc-pick-face {
   grid-area: 1 / 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
   border: 2.5px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--white);
   box-shadow: 4px 4px 0 var(--ink);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  transition: transform 0.35s 0.16s var(--spring), visibility 0s;
 }
-.cc-pick-back { gap: 0.6rem; padding: 0.8rem 0.85rem; background: var(--paper); transform: rotateY(180deg); }
+.cc-pick-back { gap: 0.8rem; padding: 0.9rem 1rem 1rem; background: var(--tint); }
+/* 翻面不用 3D（那样卡片会一直停在独立图层里，字发虚）：这一面先压扁，另一面再展开 */
+.cc-pick:not(.is-flipped) .cc-pick-back,
+.cc-pick.is-flipped .cc-pick-front { transform: scaleX(0); visibility: hidden; transition: transform 0.16s ease-in, visibility 0s 0.16s; }
 .cc-pick-img {
   position: relative;
+  flex: 1;
   display: grid;
   place-items: center;
-  height: 7.4rem;
+  min-height: 13rem;
   overflow: hidden;
   border-bottom: 2.5px solid var(--ink);
-  background: radial-gradient(circle, rgb(26 34 56 / 0.1) 1px, transparent 1.5px) 0 0 / 9px 9px, #f3eee3;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 1.6px, transparent 2px) 0 0 / 12px 12px, var(--tint);
 }
-.cc-garment {
+.cc-pick-img .cc-garment {
   width: auto;
-  height: 92%;
+  height: 11.6rem;
   filter: blur(7px) grayscale(1) drop-shadow(0 0 0 transparent);
   opacity: 0.45;
   transform: scale(0.93);
   transition: filter 0.7s var(--out3), opacity 0.6s, transform 0.6s var(--spring);
 }
-.cc-garment .g-ink { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.cc-garment .g-line { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.cc-garment .g-shine { fill: none; stroke: var(--white); stroke-opacity: 0.28; stroke-width: 2.4; stroke-linecap: round; }
-.is-ready .cc-garment { filter: blur(0) grayscale(0) drop-shadow(3px 3px 0 rgb(26 34 56 / 0.22)); opacity: 1; transform: none; }
+.is-ready .cc-pick-img .cc-garment { filter: blur(0) grayscale(0) drop-shadow(4px 4px 0 rgb(26 34 56 / 0.2)); opacity: 1; transform: none; }
 .cc-pick:not(.is-ready) .cc-pick-img::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 0 38%, rgb(255 216 102 / 0.8) 50%, transparent 62% 100%) 0 100% / 100% 220%;
+  background: linear-gradient(180deg, transparent 0 38%, rgb(255 255 255 / 0.85) 50%, transparent 62% 100%) 0 100% / 100% 220%;
   animation: cc-tf-scan 1s linear infinite;
 }
 .cc-pick-gen {
   position: absolute;
-  bottom: 0.45rem;
+  bottom: 0.6rem;
   left: 50%;
   z-index: 1;
   translate: -50% 0;
-  padding: 0.08rem 0.55rem;
+  padding: 0.1rem 0.65rem;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--white);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
   white-space: nowrap;
 }
 .cc-pick-gen::after { content: "…"; animation: cc-blink 0.9s steps(1) infinite; }
-.cc-pick-body { flex: 1; display: flex; flex-direction: column; gap: 0.42rem; padding: 0.65rem 0.75rem 0.75rem; transition: opacity 0.5s, filter 0.5s; }
-.cc-pick:not(.is-ready) .cc-pick-body { opacity: 0.3; filter: blur(2px); }
-.cc-pick-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; font-size: 0.7rem; font-weight: 700; }
-.cc-pick-tags span { padding: 0.04rem 0.45rem; border: 2px solid var(--ink); border-radius: 999px; }
-.cc-pick-tags .cc-pick-tier { background: var(--yellow); }
-.cc-pick-name { margin: 0; font-size: 0.98rem; font-weight: 800; line-height: 1.2; }
-.cc-pick-fabric { margin: 0; font-size: 0.8rem; line-height: 1.35; }
-.cc-pick-fabric b { font-weight: 800; }
-.cc-pick-fabric span { display: block; color: var(--ink-soft); font-size: 0.74rem; }
-.cc-pick-ev { list-style: none; display: grid; gap: 0.28rem; margin: 0; padding: 0.45rem 0 0; border-top: 2px dashed rgb(26 34 56 / 0.25); }
-.cc-pick-ev li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.4rem; font-size: 0.78rem; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
-.cc-light { width: 0.62rem; height: 0.62rem; margin-top: 0.18em; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
-.cc-light.is-strong { background: var(--ink); }
-.cc-light.is-medium { background: linear-gradient(90deg, var(--ink) 50%, var(--white) 50%); }
+.cc-pick-body { position: relative; display: grid; gap: 0.2rem; padding: 0.95rem 0.9rem 0.9rem; }
+.cc-pick-body .cc-swatch { position: absolute; top: -3.35rem; right: 0.5rem; width: 3.9rem; height: 3.9rem; rotate: 7deg; }
+.is-ready .cc-pick-body .cc-swatch { animation: cc-tf-pin 0.45s 0.25s var(--spring) both; }
+.cc-pick:not(.is-ready) .cc-pick-body > * { opacity: 0.2; }
+.cc-pick:not(.is-ready) .cc-pick-body .cc-swatch { opacity: 0; }
+.cc-pick-name { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.2; }
+.cc-pick-fabric { margin: 0; font-size: 0.9rem; line-height: 1.3; }
 .cc .cc-pick-flip {
+  justify-self: start;
   align-self: flex-start;
-  margin-top: auto;
-  padding: 0.2rem 0.7rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.85rem;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--white);
-  font: 800 0.75rem/1.2 var(--body);
+  font: 800 0.8rem/1.2 var(--body);
   cursor: pointer;
 }
-.cc .cc-pick-flip:disabled { opacity: 0.4; cursor: default; }
-.cc-pick-line { margin: 0; font-family: var(--hand); font-size: 0.9rem; line-height: 1.4; }
-.cc-pick-mods { display: grid; gap: 0.45rem; margin: 0; }
-.cc-pick-mods div { display: grid; gap: 0.1rem; padding: 0.4rem 0.55rem; border: 2px solid var(--ink); border-radius: 7px; background: var(--white); }
-.cc-pick-mods dt { color: var(--ink-soft); font-size: 0.7rem; font-weight: 800; }
-.cc-pick-mods dd { margin: 0; font-size: 0.8rem; font-weight: 700; line-height: 1.3; }
-.cc-pick-mods s { color: var(--ink-soft); font-weight: 500; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
-.cc-pick-to { margin: 0 0.3rem; color: var(--red); }
+.cc-pick-front .cc-pick-flip::after { content: ""; position: absolute; inset: -20rem 0 0; }
+.cc .cc-pick-flip:disabled { cursor: default; }
+.cc-pick-back h5 { margin: 0 0 0.3rem; color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+.cc-pick-mods dl { display: grid; gap: 0.45rem; margin: 0; }
+.cc-pick-mods dl > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.5rem; font-size: 0.9rem; line-height: 1.3; }
+.cc-pick-mods dd { display: contents; }
+.cc-pick-mods s { color: var(--ink-soft); text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.cc-pick-mods b { grid-column: 1 / -1; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.cc-pick-ev { margin-bottom: auto; }
+.cc-pick-ev ul { list-style: none; display: grid; gap: 0.15rem; margin: 0; padding: 0; }
+.cc-pick-ev li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; font-weight: 700; line-height: 1.35; }
+/* 证据强弱：两格，强是两格全满，中是一格 */
+.cc-light { display: inline-flex; gap: 3px; }
+.cc-light::before,
+.cc-light::after { content: ""; width: 0.7rem; height: 0.7rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--ink); }
+.cc-light.is-medium::after { background: transparent; }
 
-/* 回答：气泡一开始就占好位置，开始输出时才出现；最后附上 PDF */
-.cc-tf-answer { max-width: 92%; visibility: hidden; animation: none; }
-.cc-tf-answer p:first-child { text-wrap: pretty; }
+/* 回答：一句话加一个 PDF。位置从头占好：没轮到它时是虚线框和三个跳动的点，轮到了才变成实线气泡 */
+.cc-tf-answer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem 1.2rem; align-self: stretch; max-width: none; margin-top: 0.3rem; visibility: hidden; animation: none; }
 .cc-tf-answer.is-on { visibility: visible; animation: cc-rise 0.3s var(--spring) both; }
-.cc-tf-answer .cc-tf-file {
-  display: flex;
+.cc-tf-dots {
+  position: absolute;
+  inset: -2.5px;
+  display: none;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.6rem;
-  padding: 0.45rem 0.6rem;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--paper);
-  visibility: hidden;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 2.5px dashed rgb(26 34 56 / 0.3);
+  border-radius: inherit;
 }
+.is-thinking .cc-tf-dots { display: flex; visibility: visible; }
+.cc-tf-dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: rgb(26 34 56 / 0.45); animation: cc-tf-dot 1.1s infinite ease-in-out; }
+.cc-tf-dots i:nth-child(2) { animation-delay: 0.15s; }
+.cc-tf-dots i:nth-child(3) { animation-delay: 0.3s; }
+.cc-tf-answer p { text-wrap: balance; }
+.cc-tf-answer .cc-tf-file { flex: none; display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 800; visibility: hidden; }
 .cc-tf-answer .cc-tf-file.is-on { visibility: visible; animation: cc-pop 0.4s var(--spring) both; }
 .cc-tf-pdf {
   flex: none;
   display: grid;
   place-items: center;
   width: 2.1rem;
-  height: 2.6rem;
+  height: 2.5rem;
   border: 2px solid var(--ink);
   border-radius: 4px 10px 4px 4px;
   background: var(--red);
   color: var(--white);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 800;
 }
-.cc-tf-file b { display: block; font-size: 0.84rem; }
-.cc-tf-file b + span { display: block; color: var(--ink-soft); font-size: 0.74rem; }
 
 @keyframes cc-tf-flow { to { background-position: 12px 0; } }
-@keyframes cc-tf-draw { to { transform: scaleX(1); } }
-@keyframes cc-tf-light {
-  0% { background: var(--white); transform: scale(1); }
-  60% { transform: scale(1.5); }
-  100% { background: var(--red); transform: scale(1); }
-}
-@keyframes cc-tf-grow { from { transform: scaleX(0); } }
+@keyframes cc-tf-run { to { stroke-dashoffset: -9.1; } }
+@keyframes cc-tf-rise { from { transform: scaleY(0); } }
+@keyframes cc-tf-land { from { opacity: 0; transform: translateY(-24px); } }
 @keyframes cc-tf-in { from { opacity: 0; transform: translateX(-10px); } }
-@keyframes cc-tf-pick {
-  0% { box-shadow: 0 0 0 0 var(--red); }
-  60% { box-shadow: 0 0 0 5px var(--red); }
-  100% { box-shadow: 0 0 0 2.5px var(--red); }
-}
+@keyframes cc-tf-fade { from { opacity: 1; } }
+@keyframes cc-tf-choose { from { transform: scale(0.82); } }
 @keyframes cc-tf-scan { to { background-position: 0 0; } }
+@keyframes cc-tf-pin { from { opacity: 0; scale: 1.8; } }
+@keyframes cc-tf-dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
 
 
 /* 循环短片：静音循环，角落一排圆形按钮 */
@@ -2366,6 +2286,8 @@ body:has(.cc) {
 @media (hover: hover) {
   .cc-ing:not(:disabled):hover { transform: translateY(-3px) rotate(-2deg); }
   .cc-loop-btn:hover { transform: scale(1.1) rotate(-4deg); }
+  .cc .cc-tf-replay:hover,
+  .cc .cc-pick-flip:hover:not(:disabled) { background: var(--ink); color: var(--white); }
   .cc-slides-tab:not(.is-on):hover { transform: translateY(-2px) rotate(-2deg); }
   .cc-about-link:hover { color: var(--red); }
   .cc-dishpic button:hover img { filter: saturate(1.15); }
@@ -2593,7 +2515,6 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
 @keyframes cc-hero-rise { from { opacity: 0; transform: translateY(35%); } }
 @keyframes cc-head-pop { from { opacity: 0; transform: scale(0.5) rotate(-10deg); } }
 @keyframes cc-drop { from { opacity: 0; transform: translateY(-0.7em) rotate(-12deg); } }
-@keyframes cc-rise { from { opacity: 0; transform: translateY(0.35em); } }
 @keyframes cc-up { from { opacity: 0; transform: translateY(34px); } }
 @keyframes cc-rise { from { opacity: 0; transform: translateY(44px); } }
 @keyframes cc-swap { from { opacity: 0; transform: translateY(12px) scale(0.985); } }
@@ -2702,36 +2623,67 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-stage-info { grid-template-columns: 1fr; grid-template-areas: "pitch" "meta" "tags" "stats" "actions"; }
   .cc-stage-info .cc-stats { margin-top: 1.1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cc-tela-bar .cc-demo-label { margin-left: 0; flex-basis: 100%; }
-  .cc-tf .cc-tela-bar .cc-demo-label { order: 1; }
+  .cc-tf .cc-tela-bar .cc-demo-label { order: 1; font-size: 0.8rem; }
   .cc-tf-replay { margin-left: auto; }
   .cc-slides-box[data-live] { aspect-ratio: 3 / 5; }
   .cc-tf-body { padding: 0.8rem; }
   .cc-tf-q { max-width: 94%; }
   .cc-tf-steps { --mark: 1.65rem; }
   .cc-tf-short { display: none; }
-  .cc-tf-stage { padding: 0.75rem 0.75rem 0.85rem; }
-  .cc-tf-model { grid-template-columns: minmax(0, 1fr); }
-  .cc-tf-wire { display: none; }
-  .cc-tf-node { grid-column: 1; grid-row: 5; justify-self: start; grid-auto-flow: column; align-items: center; gap: 0.5rem; min-width: 0; margin-top: 0.9rem; }
-  .cc-tf-node img { width: 32px; height: 32px; }
-  /* 三张分析卡、四个方向、三张图片卡片：横着排，手指左右滑 */
-  .cc-tf-insights,
+  .cc-tf-head { font-size: 1.15rem; }
+  /* 客户模型竖着走：客户 → 三层数据 → Tela */
+  .cc-tf-model { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .cc-tf-brand { min-height: 5.6rem; }
+  .cc-tf-fan { height: 2.8rem; }
+  .cc-tf-fan .is-down { display: block; }
+  .cc-tf-fan .is-across { display: none; }
+  .cc-tf-layers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; height: auto; }
+  .cc-tf-layers li { flex-direction: column; gap: 0.3rem; padding: 0.7rem 0.2rem; font-size: 0.85rem; }
+  .cc-tf-node { justify-self: center; grid-auto-flow: column; align-items: center; padding: 0.6rem 1.1rem 0.6rem 0.7rem; }
+  .cc-tf-node img { width: 48px; height: 48px; }
+
+  /* 分析：两块上下放，面料小样横排三个 */
+  .cc-tf-insights { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .cc-tf-panel { padding: 0.6rem 0.75rem 0.7rem; }
+  .cc-tf-panel h4 { margin-bottom: 0.4rem; font-size: 0.9rem; }
+  .cc-tf-podium .cc-garment { height: 3.7rem; }
+  .cc-tf-column { height: calc(var(--h) * 4.6rem); }
+  .cc-tf-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; }
+  .cc-tf-swatches li { grid-template: auto 1fr auto / minmax(0, 1fr); justify-items: center; gap: 0.25rem; text-align: center; }
+  .cc-tf-swatches .cc-swatch { width: 3.2rem; height: 3.2rem; }
+  .cc-tf-cap { font-size: 0.8rem; }
+
+  /* 三个方向、三张卡片都改成一行一个，一屏看全，不用左右滑 */
   .cc-tf-dirs,
-  .cc-picks {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 82%;
-    overflow-x: auto;
-    margin-inline: -0.75rem;
-    padding: 0.4rem 0.75rem 0.6rem;
-    scroll-padding-inline: 0.75rem;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-  }
-  .cc-tf-insights > *,
-  .cc-tf-dirs > *,
-  .cc-picks > * { scroll-snap-align: start; }
-  .cc-msg { max-width: 94%; }
+  .cc-picks { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 0.7rem; }
+  .cc-tf-dirs .cc-tf-panel { flex-direction: row; align-items: center; gap: 0.5rem; padding-block: 0.4rem; }
+  .cc-tf-dirs h4 { flex: 0 0 4.6rem; margin: 0; }
+  .cc-tf-rack { grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 0.3rem; }
+  .cc-tf-rack li .cc-garment { height: 3.6rem; }
+  .cc-tf-rack .is-picked { grid-column: auto; min-height: 0; }
+  .cc-tf-rack .is-picked .cc-garment { height: 5.4rem; }
+  .cc-tf-rack .is-picked::after { width: 1.5rem; height: 1.5rem; }
+  .cc-pick-front { flex-direction: row; }
+  .cc-pick-img { flex: 0 0 6.4rem; min-height: 6.6rem; border-right: 2.5px solid var(--ink); border-bottom: 0; }
+  .cc-pick-img .cc-garment { height: 5.9rem; }
+  .cc-pick-gen { bottom: 0.4rem; font-size: 0.72rem; }
+  .cc-pick-body { flex: 1; align-content: center; min-width: 0; padding: 0.55rem 0.75rem; }
+  .cc-pick-body .cc-swatch { top: auto; bottom: 0.7rem; right: 0.7rem; width: min(3rem, 12vw); height: min(3rem, 12vw); }
+  .cc-pick-name { font-size: 1.05rem; }
+  .cc-pick-front .cc-pick-flip::after { inset: 0 0 0 -8rem; }
+  .cc-pick-back { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0.35rem 0.7rem; padding: 0.55rem 0.65rem; }
+  .cc-pick-back h5 { display: none; }
+  .cc-pick-back .cc-pick-flip { grid-area: 1 / 2; justify-self: end; margin: 0; }
+  .cc-pick-mods dl { gap: 0.2rem; }
+  .cc-pick-mods dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; font-size: 0.8rem; }
+  .cc-pick-mods b { font-size: 0.95rem; }
+  .cc-pick-ev li { font-size: 0.8rem; }
+  .cc-light::before,
+  .cc-light::after { width: 0.6rem; height: 0.6rem; }
+
+  .cc-tf-answer { flex-direction: column; align-items: flex-start; gap: 0.5rem; max-width: none; }
+  .cc-tf-pdf { width: 1.6rem; height: 1.9rem; font-size: 0.56rem; }
+  .cc-msg:not(.cc-tf-answer) { max-width: 94%; }
   .cc-kitchen { grid-template-columns: 1fr; }
   .cc-reel { grid-template-columns: 1fr; grid-template-areas: "title" "photos" "video"; }
   .cc-reel-video { width: min(15rem, 70%); justify-self: center; }
