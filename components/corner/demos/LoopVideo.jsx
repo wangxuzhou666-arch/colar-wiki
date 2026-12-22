@@ -23,14 +23,19 @@ export default function LoopVideo({ src, poster, width, height, label, lang, sou
   const choice = useRef(null); // 访客自己按过声音键：true 要声音，false 不要；没按过就是 null
   const fading = useRef(0);
 
-  // 浏览器不让带声音播，就退回静音播。
+  // 浏览器不让带声音播，就退回静音播。结果是「有没有真的带着声音播起来」。
   const play = useCallback(() => {
     const v = ref.current;
-    v.play().catch((err) => {
-      if (err.name !== "NotAllowedError" || v.muted) return;
-      v.muted = true;
-      v.play().catch(() => {});
-    });
+    return v.play().then(
+      () => !v.muted,
+      (err) => {
+        if (err.name === "NotAllowedError" && !v.muted) {
+          v.muted = true;
+          v.play().catch(() => {});
+        }
+        return false;
+      }
+    );
   }, []);
 
   // 原声淡入淡出（iOS 上 volume 是只读的，那里就是直接切）。
@@ -91,19 +96,28 @@ export default function LoopVideo({ src, poster, width, height, label, lang, sou
       if (!v.muted || !wanted() || userPaused.current) return;
       v.volume = 0;
       v.muted = false;
-      play();
+      // 浏览器没让出声：把拦下的背景音乐还回去，不然音乐会一直停着
+      play().then((heard) => heard || hush(false));
       fade(1, 500);
     };
     if (playing || navigator.userActivation?.hasBeenActive) speak();
-    // 还没被点过：等第一次点击，同时拦下背景音乐，免得它先响一声
+    // 还没被点过：等第一次点击，同时拦下背景音乐，免得它先响一声。
+    // 视频本来就停着（访客按过暂停，或系统开了减弱动效）时不拦，让背景音乐照常放。
     const onGesture = (e) => {
-      if (!v.muted || (e.target instanceof Element && e.target.closest(".cc-sound, .cc-loop-btn"))) return;
+      if (!v.muted || !wanted() || userPaused.current) return;
+      if (e.target instanceof Element && e.target.closest(".cc-sound, .cc-loop-btn")) return;
       hush(true);
       speak();
     };
     GESTURES.forEach((type) => window.addEventListener(type, onGesture, true));
     return () => GESTURES.forEach((type) => window.removeEventListener(type, onGesture, true));
   }, [autoSound, inView, on, playing, play, fade, hush]);
+
+  // 刚拦下音乐、原声还没响就换了页：离开时也要还回去
+  useEffect(() => {
+    if (!autoSound) return;
+    return () => hush(false);
+  }, [autoSound, hush]);
 
   const audible = sound && !paused && !muted;
   useEffect(() => {

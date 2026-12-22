@@ -4,7 +4,7 @@
 // 关键的一行流到纸条上，对应的格子跟着变：目标打勾、上下文变多。它停下来问你的时候，输出也停了，
 // 纸条变成「等你回复」，等待的分钟数往上走。flightstrip 不能替你回复，所以这里也不演回复：
 // 点纸条上的任一格，在上方展开它背后的内容，和在 flightstrip 里点开看详情一样。
-// 连线按实际布局量出来画（ResizeObserver），换屏宽也对得上；滚出视口时暂停动画和计时。
+// 连线按实际布局量出来画（ResizeObserver），换屏宽也对得上；滚出视口时暂停滚动和计时，也不再出声。
 
 import { useEffect, useId, useRef, useState } from "react";
 import { STRIP_FLOW, STRIP_LINES } from "@/lib/corner-demos";
@@ -66,6 +66,7 @@ export default function StripFlow({ lang }) {
   const cellRefs = useRef({});
   const wiresRef = useRef([]);
   const started = useRef(false);
+  const seen = useRef(false); // 正在视口里：滚走以后剧情照常走完，但不出声
   const [geo, setGeo] = useState(null);
   const [visible, setVisible] = useState(false);
   const [run, setRun] = useState(0);
@@ -111,6 +112,7 @@ export default function StripFlow({ lang }) {
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
+        seen.current = entry.isIntersecting;
         setVisible(entry.isIntersecting);
         if (entry.isIntersecting && !started.current) {
           started.current = true;
@@ -145,7 +147,7 @@ export default function StripFlow({ lang }) {
       setTimeout(() => {
         setS((x) => ({ ...x, ...ev.patch }));
         setHits((h) => ({ ...h, ...Object.fromEntries(ev.cells.map((c) => [c, (h[c] || 0) + 1])) }));
-        pop(ev.tone);
+        if (seen.current) pop(ev.tone);
       }, ev.at + FLOW_MS),
     ]);
     return () => timers.forEach(clearTimeout);
@@ -158,21 +160,23 @@ export default function StripFlow({ lang }) {
     return () => clearTimeout(id);
   }, [s.needs, s.waited, visible]);
 
-  // 展开的说明：按 Esc 收起并把焦点还给那一格；点别处也收起
+  // 展开的说明：按 Esc 收起并把焦点还给那一格；点别处也收起。
+  // 外壳也在听 Esc（回封面），所以在捕获阶段先拦下，这一下只收起说明。
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      e.preventDefault();
       setOpen(null);
       cellRefs.current[open]?.focus();
     };
     const onDown = (e) => {
       if (!(e.target instanceof Element) || !e.target.closest(".cc-sf-pop, .cc-sf-cell")) setOpen(null);
     };
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     window.addEventListener("pointerdown", onDown);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("pointerdown", onDown);
     };
   }, [open]);

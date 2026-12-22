@@ -68,10 +68,11 @@ export function SoundProvider({ children }) {
 
   // 开始出声。resume 和 play 要在用户手势的同一轮里发出，Safari 才认。
   const start = useCallback(async () => {
-    if (busy.current) return;
     const rig = rigRef.current || (rigRef.current = makeRig());
     if (!rig) return;
+    // 先撤掉「淡出后暂停」的定时器：刚停下又要放时，别让它把音乐掐掉
     clearTimeout(rig.timer);
+    if (busy.current) return;
     busy.current = true;
     try {
       await Promise.all([rig.ctx.resume(), rig.audio.play()]);

@@ -1734,6 +1734,7 @@ body:has(.cc) {
 
 /* Agent2B 录屏 */
 .cc-a2b-screen { aspect-ratio: 16 / 9; }
+.cc-a2b .cc-demo-label { margin-top: 0.9rem; } /* 让开视频的阴影 */
 
 
 /* 云端小灶：宣传片 + 实拍菜，下面接冰箱游戏 */
@@ -2540,6 +2541,8 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   box-shadow: 6px 6px 0 var(--ink);
 }
 .cc-prose figure img { display: block; width: 100%; height: auto; }
+/* 手机竖屏截图：收窄居中，不然撑满正文会高过一屏 */
+.cc-prose figure.figure-portrait { max-width: 22.5rem; margin-inline: auto; }
 .cc-prose figcaption { margin-top: 0.6rem; font-size: 0.9rem; line-height: 1.45; }
 .cc-prose table {
   width: 100%;

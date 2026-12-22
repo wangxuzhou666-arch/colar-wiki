@@ -310,6 +310,7 @@ export default function TelaFlow({ lang }) {
   const [chosen, setChosen] = useState(null);
   const rootRef = useRef(null);
   const started = useRef(false);
+  const seen = useRef(false); // 正在视口里：滚走以后回放照常走完，但不出声
 
   const question = useMemo(() => Array.from(flow.q), [flow.q]);
   const tokens = useMemo(() => tokenize(flow.answer, lang), [flow.answer, lang]);
@@ -321,6 +322,7 @@ export default function TelaFlow({ lang }) {
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
+        seen.current = entry.isIntersecting;
         if (entry.isIntersecting && !started.current) {
           started.current = true;
           setRun(1);
@@ -343,6 +345,7 @@ export default function TelaFlow({ lang }) {
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
     const patch = (next) => setShown((s) => ({ ...s, ...next }));
+    const cue = (tone) => seen.current && pop(tone);
     let t = 250;
     const charMs = lang === "zh" ? 45 : 16;
     for (let i = 1; i <= question.length; i++) {
@@ -357,7 +360,7 @@ export default function TelaFlow({ lang }) {
         for (let c = 1; c <= LOOK_COUNT; c++) {
           at(begin + LOOK_FIRST + (c - 1) * LOOK_GAP, () => {
             patch({ looks: c });
-            pop(POP);
+            cue(POP);
           });
         }
       }
@@ -365,12 +368,12 @@ export default function TelaFlow({ lang }) {
         for (let c = 1; c <= picks; c++) {
           at(begin + CHECK_FIRST + (c - 1) * CHECK_GAP, () => {
             patch({ checks: c });
-            pop(TICK);
+            cue(TICK);
           });
         }
         at(begin + STAMP_AT, () => {
           patch({ approved: true });
-          pop(THUD);
+          cue(THUD);
         });
         const wordMs = lang === "zh" ? 24 : 48;
         let w = begin + ANSWER_AT;
@@ -384,7 +387,7 @@ export default function TelaFlow({ lang }) {
       }
       at(t, () => {
         patch({ done: k + 1 });
-        pop(TICK);
+        cue(TICK);
       });
     }
     at(t + 250, () => patch({ end: true }));
