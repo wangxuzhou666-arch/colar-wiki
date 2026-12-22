@@ -391,3 +391,13 @@ taken the same day.
 - updated: public/Colar_Wang_Resume.pdf (AI PM master, phone number removed, rendered from a scratch copy; masters untouched)
 - unchanged by decision: /action/ comic page and its SERIOUS snapshot
 - reflowed: every wiki/*.zh.md paragraph onto one line, so markdown soft breaks no longer render as stray spaces in Chinese text (no wording changes on AgentConfig, CICC and Nottingham pages)
+
+## [2026-12-21] update | link text and Chinese punctuation
+
+Source: a copy review of the full site text.
+
+- updated: See also lists in wiki/CITIC_Futures.md, wiki/China_Galaxy_Securities.md, wiki/China_International_Capital_Corporation.md, wiki/Colar_Wang.md, wiki/KitchenSurvivor.md, wiki/Tela.md, wiki/University_of_Nottingham.md (readable titles instead of raw slugs)
+- updated: wiki/AgentConfig.zh.md, wiki/China_International_Capital_Corporation.zh.md, wiki/KitchenSurvivor.zh.md, wiki/University_of_Nottingham.zh.md, wiki/University_of_Pennsylvania.zh.md, wiki/Colar_Wang.zh.md infobox (full-width punctuation, spaces between Chinese and Latin text; no wording changes)
+- updated: wiki/AgentConfig.zh.md (infobox 技术栈 now matches the English page: Next.js, Supabase, Vercel)
+- updated: wiki/University_of_Pennsylvania.zh.md (one mistranslated sentence about the model compression work)
+- fixed:   bold and italic markers that showed as literal asterisks on the Chinese AgentConfig and University of Pennsylvania pages

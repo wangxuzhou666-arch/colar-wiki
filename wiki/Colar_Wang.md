@@ -176,14 +176,14 @@ applied, a bug that gave correct fixes zero reward.
 ## See also
 
 - [[Tela]]
-- [[ByteDance_TikTok_internship]]
+- [[ByteDance_TikTok_internship|ByteDance / TikTok internship]]
 - [[KitchenSurvivor]]
 - [[AgentConfig]]
-- [[University_of_Pennsylvania]]
-- [[University_of_Nottingham]]
-- [[China_Galaxy_Securities]]
-- [[CITIC_Futures]]
-- [[China_International_Capital_Corporation]]
+- [[University_of_Pennsylvania|University of Pennsylvania]]
+- [[University_of_Nottingham|University of Nottingham]]
+- [[China_Galaxy_Securities|China Galaxy Securities]]
+- [[CITIC_Futures|CITIC Futures]]
+- [[China_International_Capital_Corporation|China International Capital Corporation]]
 
 ## External links
 

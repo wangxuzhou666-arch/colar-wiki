@@ -86,5 +86,5 @@ operationally (through the parallel internships).
 - [[Colar Wang]]
 - [[University of Pennsylvania]] — subsequent institution
 - [[China Galaxy Securities]]
-- [[CITIC_Futures]]
-- [[China_International_Capital_Corporation]]
+- [[CITIC_Futures|CITIC Futures]]
+- [[China_International_Capital_Corporation|China International Capital Corporation]]

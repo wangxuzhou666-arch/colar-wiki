@@ -58,5 +58,5 @@ Chinese financial sector.
 ## See also
 
 - [[Colar Wang]]
-- [[CITIC_Futures]]
+- [[CITIC_Futures|CITIC Futures]]
 - [[China Galaxy Securities]]
