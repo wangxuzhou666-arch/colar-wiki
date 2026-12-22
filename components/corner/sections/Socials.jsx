@@ -1,9 +1,10 @@
 "use client";
 
-// 社交：最上面一条旅行照片分格；中间是账号卡片（名字旁带品牌图标，悬停弹性倾斜，邮箱卡片点击复制）；最后是 GitHub 主页 README 里列出的项目。
+// 社交：最上面是街舞视频，接着一条旅行照片分格；中间是账号卡片（名字旁带品牌图标，悬停弹性倾斜，邮箱卡片点击复制）；最后是 GitHub 主页 README 里列出的项目。
 
 import { useEffect, useRef, useState } from "react";
-import { GITHUB_HOME, REPOS, SOCIALS, SOCIAL_UI, TRAVEL, pick } from "@/lib/corner";
+import { DANCE, GITHUB_HOME, REPOS, SOCIALS, SOCIAL_UI, TRAVEL, pick } from "@/lib/corner";
+import LoopVideo from "../demos/LoopVideo";
 import SocialIcon from "../SocialIcon";
 import { POP } from "../Sound";
 import useHoverLock from "../useHoverLock";
@@ -35,7 +36,26 @@ export default function Socials({ lang }) {
 
   return (
     <>
-      <section className="cc-travel cc-up" style={{ "--i": 0 }} aria-labelledby="travel-title">
+      {/* 入场动画放在里面的元素上：#dance 自己不动，从 About 跳过来时才能准确停在标题上 */}
+      <section className="cc-dance" id="dance" aria-labelledby="dance-title">
+        <h2 className="cc-repos-title cc-up" id="dance-title">
+          {DANCE[lang].title}
+        </h2>
+        <LoopVideo
+          className="cc-dance-video cc-up"
+          src={DANCE.src}
+          poster={DANCE.poster}
+          width={DANCE.w}
+          height={DANCE.h}
+          label={DANCE[lang].label}
+          lang={lang}
+          lights={DANCE.lights}
+          sound
+          soundText
+        />
+      </section>
+
+      <section className="cc-travel cc-up" style={{ "--i": 1 }} aria-labelledby="travel-title">
         <div className="cc-travel-head">
           <h2 className="cc-repos-title" id="travel-title">
             {ui.travel}
@@ -64,7 +84,7 @@ export default function Socials({ lang }) {
       </section>
 
       <section className="cc-find" aria-labelledby="find-title">
-        <h2 className="cc-repos-title cc-up" id="find-title" style={{ "--i": 1 }}>
+        <h2 className="cc-repos-title cc-up" id="find-title" style={{ "--i": 2 }}>
           {ui.find}
         </h2>
         <ul className="cc-socials">
@@ -82,7 +102,7 @@ export default function Socials({ lang }) {
             </>
           );
           return (
-            <li key={s.key} className={`cc-up${s.copy ? " is-wide" : ""}`} style={{ "--i": i + 2 }}>
+            <li key={s.key} className={`cc-up${s.copy ? " is-wide" : ""}`} style={{ "--i": i + 3 }}>
               {s.href ? (
                 <a
                   className={`cc-social cc-social--${s.key}${s.copy && copied ? " is-copied" : ""}`}
@@ -106,12 +126,12 @@ export default function Socials({ lang }) {
       </span>
 
       <section className="cc-repos" aria-labelledby="repos-title">
-        <h2 className="cc-repos-title cc-up" id="repos-title" style={{ "--i": SOCIALS.length + 2 }}>
+        <h2 className="cc-repos-title cc-up" id="repos-title" style={{ "--i": SOCIALS.length + 3 }}>
           {ui.repos}
         </h2>
         <ul className="cc-repo-list">
           {REPOS.map((r, k) => (
-            <li key={r.name} className="cc-up" style={{ "--i": SOCIALS.length + 3 + k }}>
+            <li key={r.name} className="cc-up" style={{ "--i": SOCIALS.length + 4 + k }}>
               <a className="cc-repo" href={r.href} target="_blank" rel="noreferrer">
                 <span className="cc-repo-name">{r.name}</span>
                 <span className="cc-repo-line">{r[lang]}</span>
@@ -119,7 +139,7 @@ export default function Socials({ lang }) {
             </li>
           ))}
         </ul>
-        <p className="cc-actions cc-up" style={{ "--i": SOCIALS.length + 3 + REPOS.length }}>
+        <p className="cc-actions cc-up" style={{ "--i": SOCIALS.length + 4 + REPOS.length }}>
           <a className="cc-btn cc-btn--ghost" href={GITHUB_HOME} target="_blank" rel="noreferrer">
             {ui.allRepos}
           </a>

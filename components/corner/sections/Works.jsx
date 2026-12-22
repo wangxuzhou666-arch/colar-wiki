@@ -81,8 +81,8 @@ export default function Works({ lang }) {
             {w.demo === "agent2b" && <Agent2BCard lang={lang} />}
             {w.demo === "fridge" && (
               <>
-                <FridgeGame lang={lang} />
                 <KitchenReel lang={lang} />
+                <FridgeGame lang={lang} />
               </>
             )}
             {w.demo === "slides" && (

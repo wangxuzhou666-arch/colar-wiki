@@ -2,22 +2,23 @@
 
 // Tela 回放（客户是仿真的优衣库，数字全部虚构，顶栏一直标着）：提问逐字打出，六个步骤依次跑完，
 // 每一步的产出在舞台上用图说话：客户模型的三层数据接进 Tela → 订单构成和面料小样 → 9 款按方向排开、
-// 选中的留亮 → 3 张图片卡片逐张显影 → 一句回答附上 PDF。
+// 选中的留亮 → 用仓里的现货布卷延展出换料款和改款 → 3 张推荐卡片 → 一句回答附上 PDF。
 // 第一次进入视口自动播放。跑过的步骤可以点开回看，卡片可以翻面看改动和证据。
 // 提问和回答从一开始就占好位置，回放过程中窗口高度不跳；回答出来之前，它的位置上是三个跳动的点。
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FABRIC_ART, TELA_FLOW, TELA_FLOW_UI, TELA_FLOW_VIEWS, styleArt } from "@/lib/corner-demos";
+import { EXTENDED, FABRICS, TELA_FLOW, TELA_FLOW_UI, TELA_FLOW_VIEWS, styleArt } from "@/lib/corner-demos";
 import { POP, TICK, useSound } from "../Sound";
-import Garment, { Swatch } from "./Garment";
+import Garment, { Roll, Swatch } from "./Garment";
 
 const noop = () => {};
 
 // 前五步各在舞台上停多久（毫秒）；最后一步的长度由回答输出的时长决定。
-const STEP_MS = [1100, 1500, 2000, 2100, 2500];
-const CARD_FIRST = 1050; // 进入出图这一步后，第一张卡显影完成的时间
-const CARD_GAP = 550; // 卡片之间的显影间隔
-const START = { typed: 0, step: -1, done: 0, cards: 0, words: 0, end: false };
+const STEP_MS = [1100, 1500, 2000, 2100, 3700];
+const LOOK_COUNT = 3; // 出图这一步一列一列显影：原款、换料、改款
+const LOOK_FIRST = 1000; // 进入出图这一步后，第一列显影的时间
+const LOOK_GAP = 700; // 两列之间的间隔
+const START = { typed: 0, step: -1, done: 0, looks: 0, words: 0, end: false };
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // 回答拆成逐个出现的片段：英文按词（连同后面的空格），中文按字。
@@ -107,7 +108,7 @@ function InsightsView({ mix, forecast }) {
         <ul className="cc-tf-swatches">
           {forecast.rows.map(([key, pct], i) => (
             <li key={key} style={{ "--i": i }}>
-              <Swatch {...FABRIC_ART[key]} />
+              <Swatch {...FABRICS[key]} />
               <span className="cc-tf-cap">{forecast.names[i]}</span>
               <b>{pct}%</b>
             </li>
@@ -145,10 +146,43 @@ function StylesView({ directions, picks, ui }) {
   );
 }
 
-// 图片卡片：正面只有款式图、别在图上的面料小样和两个名字；背面是改动和三路证据。整张正面都能点开背面。
-function PickCard({ pick, ui, ready, index, onFlip }) {
+const count = (template, n) => template.replace("{n}", n.toLocaleString("en-US"));
+
+// 出图：一款一行。左边是仓里能用的两卷布，长度就是现货米数；右边依次显影原款、换料、改款。
+function ExtendView({ picks, columns, ui, looks }) {
+  return (
+    <div className="cc-tf-extend">
+      <p className="cc-tf-cols" aria-hidden="true">
+        {columns.map((name) => (
+          <span key={name}>{name}</span>
+        ))}
+      </p>
+      {picks.map((p, i) => (
+        <section key={p.id} className={`cc-tf-panel ${TINTS[i]}`} aria-label={p.name}>
+          <ul className="cc-tf-rolls" aria-label={columns[0]}>
+            {EXTENDED[p.id].stock.map((key, k) => (
+              <li key={key} style={{ "--n": i * 2 + k }}>
+                <Roll {...FABRICS[key]} />
+                <b>{count(ui.meters, FABRICS[key].meters)}</b>
+              </li>
+            ))}
+          </ul>
+          {EXTENDED[p.id].looks.map((id, k) => (
+            <div key={id} className={`cc-tf-look${looks > k ? " is-ready" : ""}`} style={{ "--i": i }}>
+              <Garment {...styleArt(id)} label={`${p.name}, ${columns[k + 1]}`} />
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// 推荐卡片：正面是原款，两张延展款露在后面，加一块面料小样、名字和现货米数；背面是改动和三路证据。整张正面都能点开背面。
+function PickCard({ pick, ui, index, onFlip }) {
   const [flipped, setFlipped] = useState(false);
   const cardRef = useRef(null);
+  const [fabric, fabricName] = pick.fabric;
   // 翻面后按钮换了一个，键盘焦点跟过去，不然会掉回页面开头
   const flip = (value) => {
     setFlipped(value);
@@ -160,20 +194,25 @@ function PickCard({ pick, ui, ready, index, onFlip }) {
   return (
     <li
       ref={cardRef}
-      className={`cc-pick${ready ? " is-ready" : ""}${flipped ? " is-flipped" : ""}`}
+      className={`cc-pick${flipped ? " is-flipped" : ""}`}
       style={{ "--i": index }}
     >
       <div className="cc-pick-inner">
         <div className="cc-pick-face cc-pick-front" inert={flipped || undefined}>
           <div className={`cc-pick-img ${TINTS[index]}`}>
+            {EXTENDED[pick.id].looks.slice(1).map((id) => (
+              <Garment key={id} {...styleArt(id)} />
+            ))}
             <Garment {...styleArt(pick.id)} label={pick.name} />
-            {!ready && <span className="cc-pick-gen">{ui.generating}</span>}
           </div>
           <div className="cc-pick-body">
-            <Swatch {...FABRIC_ART[pick.fabric[0]]} />
+            <Swatch {...FABRICS[fabric]} />
             <h4 className="cc-pick-name">{pick.name}</h4>
-            <p className="cc-pick-fabric">{pick.fabric[1]}</p>
-            <button type="button" className="cc-pick-flip" disabled={!ready} onClick={() => flip(true)}>
+            <p className="cc-pick-fabric">
+              {fabricName}
+              <span>{count(ui.inStock, FABRICS[fabric].meters)}</span>
+            </p>
+            <button type="button" className="cc-pick-flip" onClick={() => flip(true)}>
               {ui.details}
             </button>
           </div>
@@ -229,7 +268,6 @@ export default function TelaFlow({ lang }) {
   const question = useMemo(() => Array.from(flow.q), [flow.q]);
   const tokens = useMemo(() => tokenize(flow.answer, lang), [flow.answer, lang]);
   const total = flow.steps.length;
-  const cardCount = flow.picks.length;
 
   useEffect(() => {
     const el = rootRef.current;
@@ -251,7 +289,7 @@ export default function TelaFlow({ lang }) {
     if (run === 0) return;
     setChosen(null);
     if (reducedMotion()) {
-      setShown({ typed: question.length, step: total - 1, done: total, cards: cardCount, words: tokens.length, end: true });
+      setShown({ typed: question.length, step: total - 1, done: total, looks: LOOK_COUNT, words: tokens.length, end: true });
       return;
     }
     setShown(START);
@@ -268,10 +306,10 @@ export default function TelaFlow({ lang }) {
     for (let k = 0; k < total; k++) {
       const begin = t;
       at(begin, () => patch({ step: k }));
-      if (TELA_FLOW_VIEWS[k] === "cards" && TELA_FLOW_VIEWS[k - 1] !== "cards") {
-        for (let c = 1; c <= cardCount; c++) {
-          at(begin + CARD_FIRST + (c - 1) * CARD_GAP, () => {
-            patch({ cards: c });
+      if (TELA_FLOW_VIEWS[k] === "extend") {
+        for (let c = 1; c <= LOOK_COUNT; c++) {
+          at(begin + LOOK_FIRST + (c - 1) * LOOK_GAP, () => {
+            patch({ looks: c });
             pop(POP);
           });
         }
@@ -294,7 +332,7 @@ export default function TelaFlow({ lang }) {
     }
     at(t + 250, () => patch({ end: true }));
     return () => timers.forEach(clearTimeout);
-  }, [run, question, tokens, lang, total, cardCount, pop]);
+  }, [run, question, tokens, lang, total, pop]);
 
   const replay = () => {
     started.current = true;
@@ -365,7 +403,7 @@ export default function TelaFlow({ lang }) {
         </ol>
 
         <div className="cc-tf-stage">
-          {/* 看不见的撑高层：四个画面叠在一起，舞台高度取其中最高的，换画面、换语言、换屏宽都不跳 */}
+          {/* 看不见的撑高层：五个画面叠在一起，舞台高度取其中最高的，换画面、换语言、换屏宽都不跳 */}
           <div className="cc-tf-sizer" aria-hidden="true" inert>
             <div className="cc-tf-view">
               {head(longest)}
@@ -381,9 +419,13 @@ export default function TelaFlow({ lang }) {
             </div>
             <div className="cc-tf-view">
               {head(longest)}
+              <ExtendView picks={flow.picks} columns={flow.columns} ui={ui} looks={LOOK_COUNT} />
+            </div>
+            <div className="cc-tf-view">
+              {head(longest)}
               <ul className="cc-picks">
                 {flow.picks.map((p, i) => (
-                  <PickCard key={p.id} pick={p} ui={ui} ready index={i} onFlip={noop} />
+                  <PickCard key={p.id} pick={p} ui={ui} index={i} onFlip={noop} />
                 ))}
               </ul>
             </div>
@@ -396,17 +438,13 @@ export default function TelaFlow({ lang }) {
               )}
               {view === "insights" && <InsightsView mix={flow.mix} forecast={flow.forecast} />}
               {view === "styles" && <StylesView directions={flow.directions} picks={flow.picks} ui={ui} />}
+              {view === "extend" && (
+                <ExtendView picks={flow.picks} columns={flow.columns} ui={ui} looks={shown.looks} />
+              )}
               {view === "cards" && (
                 <ul className="cc-picks">
                   {flow.picks.map((p, i) => (
-                    <PickCard
-                      key={p.id}
-                      pick={p}
-                      ui={ui}
-                      ready={shown.cards > i}
-                      index={i}
-                      onFlip={() => pop(POP)}
-                    />
+                    <PickCard key={p.id} pick={p} ui={ui} index={i} onFlip={() => pop(POP)} />
                   ))}
                 </ul>
               )}

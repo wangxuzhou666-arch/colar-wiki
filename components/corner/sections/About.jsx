@@ -1,6 +1,6 @@
 "use client";
 
-// 简介：主标题一句、副标题一句（Tela 链到作品页）、四条资料、两个按钮，右边一面六张的拍立得墙，旅行和做菜穿插。
+// 简介：主标题一句、副标题一句（Tela 链到作品页）、四条资料、两个按钮，右边一面六张的拍立得墙，旅行和做菜穿插，街舞那张点进去看视频。
 // 拍立得排成对齐的网格，也是悬浮锁定：碰到哪张，哪张歪一下、浮到最上面，保持到碰下一张。
 
 import { ABOUT, UI, sectionHref, wikiHref } from "@/lib/corner";
@@ -63,21 +63,40 @@ export default function About({ lang }) {
       </div>
 
       <ul className="cc-wall cc-up" style={{ "--i": 2 }} aria-label={a.photosLabel}>
-        {ABOUT.photos.map((p, i) => (
-          <li
-            key={p.src}
-            className={`cc-polaroid${lit === i ? " is-lit" : ""}`}
-            style={{ "--i": i }}
-          >
-            <button type="button" className="cc-polaroid-btn" {...bind(i)} onClick={() => setLit(i)}>
+        {ABOUT.photos.map((p, i) => {
+          const body = (
+            <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} width={p.w} height={p.h} alt={p[lang]} loading="lazy" decoding="async" />
+              <img src={p.src} width={p.w} height={p.h} alt={p.video ? "" : p[lang]} loading="lazy" decoding="async" />
               <span className="cc-polaroid-cap" aria-hidden="true">
                 {p[lang]}
               </span>
-            </button>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={p.src} className={`cc-polaroid${lit === i ? " is-lit" : ""}`} style={{ "--i": i }}>
+              {p.video ? (
+                <CurtainLink
+                  className="cc-polaroid-btn"
+                  href={sectionHref(p.video.section, lang) + p.video.hash}
+                  aria-label={p.video[lang]}
+                  {...bind(i)}
+                >
+                  {body}
+                  <span className="cc-polaroid-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M8 5.5v13l11-6.5z" />
+                    </svg>
+                  </span>
+                </CurtainLink>
+              ) : (
+                <button type="button" className="cc-polaroid-btn" {...bind(i)} onClick={() => setLit(i)}>
+                  {body}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

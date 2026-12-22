@@ -5,11 +5,12 @@
 // 音量走 Web Audio 的增益节点：iOS 上 audio.volume 是只读的，只能这样调。
 // SoundProvider 放在 CornerShell 里，换页、切语言都不会断；标签页切到后台时暂停，切回来再淡入。
 // 悬停时的「啵」和音乐共用这一个开关。
+// 页面里的视频开了原声时用 hush(true) 让音乐先停下，视频静音、暂停或滚走了再 hush(false) 接着放。
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BGM, SOUND_UI } from "@/lib/corner";
 
-const SoundContext = createContext({ on: false, playing: false, toggle: () => {}, pop: () => {} });
+const SoundContext = createContext({ on: false, playing: false, toggle: () => {}, pop: () => {}, hush: () => {} });
 export const useSound = () => useContext(SoundContext);
 
 const FADE_IN = 0.8;
@@ -54,6 +55,8 @@ export function SoundProvider({ children }) {
   const [on, setOn] = useState(false);
   const [playing, setPlaying] = useState(false);
   const onRef = useRef(false);
+  const [hushed, setHushed] = useState(false);
+  const hushedRef = useRef(false);
   const busy = useRef(false);
   const rigRef = useRef(null);
   const lastPop = useRef(0);
@@ -72,8 +75,8 @@ export function SoundProvider({ children }) {
     busy.current = true;
     try {
       await Promise.all([rig.ctx.resume(), rig.audio.play()]);
-      // 等待期间又被关掉了，就不再淡入。
-      if (onRef.current) {
+      // 等待期间又被关掉了，或者视频开了原声，就不再淡入。
+      if (onRef.current && !hushedRef.current) {
         rampTo(rig, BGM.gain, FADE_IN);
         setPlaying(true);
       } else {
@@ -106,18 +109,30 @@ export function SoundProvider({ children }) {
 
   // 待播时，第一次点击或按键就开始放；点的是开关本身时交给开关处理。
   useEffect(() => {
-    if (!on || playing) return;
+    if (!on || playing || hushed) return;
     const kick = (e) => {
       if (e.target instanceof Element && e.target.closest(".cc-sound")) return;
       start();
     };
     GESTURES.forEach((type) => window.addEventListener(type, kick, true));
     return () => GESTURES.forEach((type) => window.removeEventListener(type, kick, true));
-  }, [on, playing, start]);
+  }, [on, playing, hushed, start]);
 
-  // 开关：在放 → 关；待播 → 马上放；关着 → 打开并放。
+  const hush = useCallback(
+    (quiet) => {
+      if (hushedRef.current === quiet) return;
+      hushedRef.current = quiet;
+      setHushed(quiet);
+      if (quiet) stop();
+      // 标签页切到后台也会让视频停下，这时别让音乐在后台响起来。
+      else if (onRef.current && !document.hidden) start();
+    },
+    [start, stop]
+  );
+
+  // 开关：在放 → 关；待播 → 马上放；关着 → 打开并放。正给视频让路时只改选择，等视频停了再生效。
   const toggle = useCallback(() => {
-    if (onRef.current && playing) {
+    if (onRef.current && (playing || hushedRef.current)) {
       setChoice(false);
       remember(false);
       stop();
@@ -125,7 +140,7 @@ export function SoundProvider({ children }) {
     }
     setChoice(true);
     remember(true);
-    start();
+    if (!hushedRef.current) start();
   }, [playing, setChoice, start, stop]);
 
   // 标签页切走就停，切回来从静音再淡入（只在正放着的时候）。
@@ -180,7 +195,7 @@ export function SoundProvider({ children }) {
     osc.stop(t + tone.decay + 0.01);
   }, []);
 
-  const value = useMemo(() => ({ on, playing, toggle, pop }), [on, playing, toggle, pop]);
+  const value = useMemo(() => ({ on, playing, toggle, pop, hush }), [on, playing, toggle, pop, hush]);
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
 }
 

@@ -768,6 +768,21 @@ body:has(.cc) {
   object-fit: cover;
   border: 2px solid var(--ink);
 }
+.cc a.cc-polaroid-btn { position: relative; color: inherit; text-decoration: none; }
+.cc-polaroid-play {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  background: var(--yellow);
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.cc-polaroid-play svg { width: 1.25rem; height: 1.25rem; fill: var(--ink); }
 .cc-polaroid-cap {
   display: block;
   padding: 0.4rem 0.1rem 0.5rem;
@@ -1479,7 +1494,36 @@ body:has(.cc) {
 .cc-garment .g-line { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cc-garment .g-shine { fill: none; stroke: var(--white); stroke-opacity: 0.28; stroke-width: 2.4; stroke-linecap: round; }
 
-/* 图片卡片：款式图先糊着、扫描线扫过，生成好了再显影，面料小样盖上去；点卡片翻到背面 */
+/* 出图：一款一行，左边两卷现货布，右边三列款式一列一列显影 */
+/* 布卷高度按画面宽度算，几卷始终同一个比例，窄了一起变小，长短照样能比 */
+.cc-tf-extend { --cols: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)); container-type: inline-size; display: grid; grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+.cc-tf-cols { display: grid; grid-template-columns: var(--cols); align-items: end; gap: 0.6rem; margin: 0 0 -0.3rem; padding: 0 1rem; font-size: 0.88rem; font-weight: 800; line-height: 1.2; text-align: center; }
+.cc-tf-cols span:first-child { text-align: left; }
+.cc-tf-extend .cc-tf-panel { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0.6rem; padding: 0.45rem 0.9rem; }
+.cc-tf-rolls { list-style: none; display: grid; gap: 0.35rem; margin: 0; padding: 0; }
+.cc-tf-rolls li { display: flex; align-items: center; gap: 0.5rem; }
+.cc-tf-rolls b { font-family: var(--display); font-size: 1.15rem; font-weight: 400; line-height: 1; white-space: nowrap; animation: cc-tf-in 0.3s calc(0.45s + var(--n) * 0.07s) var(--spring) both; }
+.cc-roll { flex: none; display: block; width: auto; height: min(2.1rem, 4.5cqi); animation: cc-tf-unroll 0.5s calc(0.1s + var(--n) * 0.07s) var(--out3) both; }
+.cc-tf-look { position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.cc-tf-look .cc-garment {
+  height: 6.1rem;
+  filter: blur(6px) grayscale(1) drop-shadow(0 0 0 transparent);
+  opacity: 0.4;
+  transform: scale(0.9);
+  transition: filter 0.6s var(--out3), opacity 0.5s, transform 0.5s var(--spring);
+  transition-delay: calc(var(--i) * 0.09s);
+}
+.cc-tf-look.is-ready .cc-garment { filter: blur(0) grayscale(0) drop-shadow(3px 3px 0 rgb(26 34 56 / 0.2)); opacity: 1; transform: none; }
+.cc-tf-look:not(.is-ready)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0 38%, rgb(255 255 255 / 0.85) 50%, transparent 62% 100%) 0 100% / 100% 220%;
+  mask: radial-gradient(closest-side, #000 45%, transparent);
+  animation: cc-tf-scan 1s linear infinite;
+}
+
+/* 推荐卡片：原款在前，延展出来的两款从后面露出来；点卡片翻到背面 */
 .cc-picks { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; }
 .cc-pick { animation: cc-pop 0.45s calc(var(--i) * 0.12s) var(--spring) both; }
 .cc-pick-inner { display: grid; height: 100%; }
@@ -1510,44 +1554,16 @@ body:has(.cc) {
   border-bottom: 2.5px solid var(--ink);
   background: radial-gradient(circle, rgb(255 255 255 / 0.55) 1.6px, transparent 2px) 0 0 / 12px 12px, var(--tint);
 }
-.cc-pick-img .cc-garment {
-  width: auto;
-  height: 11.6rem;
-  filter: blur(7px) grayscale(1) drop-shadow(0 0 0 transparent);
-  opacity: 0.45;
-  transform: scale(0.93);
-  transition: filter 0.7s var(--out3), opacity 0.6s, transform 0.6s var(--spring);
-}
-.is-ready .cc-pick-img .cc-garment { filter: blur(0) grayscale(0) drop-shadow(4px 4px 0 rgb(26 34 56 / 0.2)); opacity: 1; transform: none; }
-.cc-pick:not(.is-ready) .cc-pick-img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 0 38%, rgb(255 255 255 / 0.85) 50%, transparent 62% 100%) 0 100% / 100% 220%;
-  animation: cc-tf-scan 1s linear infinite;
-}
-.cc-pick-gen {
-  position: absolute;
-  bottom: 0.6rem;
-  left: 50%;
-  z-index: 1;
-  translate: -50% 0;
-  padding: 0.1rem 0.65rem;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--white);
-  font-size: 0.8rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.cc-pick-gen::after { content: "…"; animation: cc-blink 0.9s steps(1) infinite; }
+.cc-pick-img .cc-garment { grid-area: 1 / 1; width: auto; height: 11.2rem; filter: drop-shadow(4px 4px 0 rgb(26 34 56 / 0.2)); }
+.cc-pick-img .cc-garment:nth-child(-n + 2) { height: 8.6rem; filter: none; animation: cc-tf-peek 0.5s calc(0.35s + var(--i) * 0.12s) var(--spring) both; }
+.cc-pick-img .cc-garment:nth-child(1) { translate: -48% -6%; rotate: -8deg; }
+.cc-pick-img .cc-garment:nth-child(2) { translate: 48% -6%; rotate: 8deg; }
 .cc-pick-body { position: relative; display: grid; gap: 0.2rem; padding: 0.95rem 0.9rem 0.9rem; }
 .cc-pick-body .cc-swatch { position: absolute; top: -3.35rem; right: 0.5rem; width: 3.9rem; height: 3.9rem; rotate: 7deg; }
-.is-ready .cc-pick-body .cc-swatch { animation: cc-tf-pin 0.45s 0.25s var(--spring) both; }
-.cc-pick:not(.is-ready) .cc-pick-body > * { opacity: 0.2; }
-.cc-pick:not(.is-ready) .cc-pick-body .cc-swatch { opacity: 0; }
+.cc-pick-body .cc-swatch { animation: cc-tf-pin 0.45s calc(0.4s + var(--i) * 0.12s) var(--spring) both; }
 .cc-pick-name { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.2; }
-.cc-pick-fabric { margin: 0; font-size: 0.9rem; line-height: 1.3; }
+.cc-pick-fabric { margin: 0; font-size: 0.9rem; line-height: 1.35; }
+.cc-pick-fabric span { display: block; font-weight: 800; }
 .cc .cc-pick-flip {
   justify-self: start;
   align-self: flex-start;
@@ -1560,7 +1576,6 @@ body:has(.cc) {
   cursor: pointer;
 }
 .cc-pick-front .cc-pick-flip::after { content: ""; position: absolute; inset: -20rem 0 0; }
-.cc .cc-pick-flip:disabled { cursor: default; }
 .cc-pick-back h5 { margin: 0 0 0.3rem; color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
 .cc-pick-mods dl { display: grid; gap: 0.45rem; margin: 0; }
 .cc-pick-mods dl > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.5rem; font-size: 0.9rem; line-height: 1.3; }
@@ -1618,6 +1633,8 @@ body:has(.cc) {
 @keyframes cc-tf-fade { from { opacity: 1; } }
 @keyframes cc-tf-choose { from { transform: scale(0.82); } }
 @keyframes cc-tf-scan { to { background-position: 0 0; } }
+@keyframes cc-tf-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes cc-tf-peek { from { translate: 0 0; rotate: 0deg; } }
 @keyframes cc-tf-pin { from { opacity: 0; scale: 1.8; } }
 @keyframes cc-tf-dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
 
@@ -1653,21 +1670,29 @@ body:has(.cc) {
   transition: transform 0.25s var(--spring);
 }
 .cc-loop-btn svg { width: 1.15rem; height: 1.15rem; fill: var(--ink); }
+.cc .cc-loop-btn.has-text {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: auto;
+  padding: 0 0.85rem 0 0.6rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
+}
 .cc-loop-btn .cc-loop-stroke { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
 
 /* Agent2B 录屏 */
 .cc-a2b-screen { aspect-ratio: 16 / 9; }
 
 
-/* 云端小灶：宣传片 + 实拍菜，接在冰箱游戏下面 */
+/* 云端小灶：宣传片 + 实拍菜，下面接冰箱游戏 */
 .cc-reel {
   display: grid;
   grid-template-columns: minmax(8.5rem, 0.32fr) minmax(0, 1fr);
   grid-template-areas: "title title" "video photos";
   gap: 0.9rem 1.4rem;
-  margin-top: 1.4rem;
-  padding-top: 1.2rem;
-  border-top: 2.5px dashed rgb(26 34 56 / 0.35);
 }
 .cc-reel-title {
   grid-area: title;
@@ -1713,6 +1738,9 @@ body:has(.cc) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem 1.2rem;
+  margin-top: 1.4rem;
+  padding-top: 1.4rem;
+  border-top: 2.5px dashed rgb(26 34 56 / 0.35);
 }
 .cc-fridge {
   padding: 0.8rem;
@@ -2202,6 +2230,16 @@ body:has(.cc) {
 }
 .cc-social-icon svg { width: 62%; height: 62%; }
 .cc-social--xhs .cc-social-icon svg { width: 84%; height: 84%; }
+.cc-dance { scroll-margin-top: calc(var(--bar-h) + 1.25rem); margin-bottom: clamp(2.75rem, 6vw, 4.5rem); }
+/* 影子是当前舞台灯光的颜色，外面再描一圈墨线 */
+.cc .cc-dance-video {
+  margin-right: 14px;
+  border-radius: 6px;
+  box-shadow: 12px 12px 0 -1px var(--light, #e7222e), 12px 12px 0 2px var(--ink);
+  transition: box-shadow 0.35s linear;
+}
+.cc-dance-video video { aspect-ratio: 16 / 9; object-fit: cover; }
+.cc-dance-video .cc-loop-controls { right: 1rem; bottom: 1rem; }
 .cc-travel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.5rem; margin-bottom: 1.1rem; }
 .cc-travel-head .cc-repos-title { margin: 0; }
 .cc-strip {
@@ -2663,12 +2701,19 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-tf-rack .is-picked { grid-column: auto; min-height: 0; }
   .cc-tf-rack .is-picked .cc-garment { height: 5.4rem; }
   .cc-tf-rack .is-picked::after { width: 1.5rem; height: 1.5rem; }
+  .cc-tf-extend { --cols: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .cc-tf-cols { gap: 0.3rem; padding: 0 0.6rem; font-size: clamp(0.62rem, 3.1vw, 0.78rem); }
+  .cc-tf-extend .cc-tf-panel { gap: 0.3rem; padding: 0.4rem 0.5rem; }
+  .cc-tf-rolls li { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+  .cc-tf-rolls b { font-size: 0.95rem; }
+  .cc-roll { height: min(1.3rem, 5.8cqi); }
+  .cc-tf-look .cc-garment { height: 4.7rem; max-width: 100%; }
   .cc-pick-front { flex-direction: row; }
   .cc-pick-img { flex: 0 0 6.4rem; min-height: 6.6rem; border-right: 2.5px solid var(--ink); border-bottom: 0; }
   .cc-pick-img .cc-garment { height: 5.9rem; }
-  .cc-pick-gen { bottom: 0.4rem; font-size: 0.72rem; }
+  .cc-pick-img .cc-garment:nth-child(-n + 2) { display: none; }
   .cc-pick-body { flex: 1; align-content: center; min-width: 0; padding: 0.55rem 0.75rem; }
-  .cc-pick-body .cc-swatch { top: auto; bottom: 0.7rem; right: 0.7rem; width: min(3rem, 12vw); height: min(3rem, 12vw); }
+  .cc-pick-body .cc-swatch { top: auto; bottom: 0.5rem; right: 0.6rem; width: clamp(1.6rem, 24vw - 3.4rem, 2.5rem); height: clamp(1.6rem, 24vw - 3.4rem, 2.5rem); }
   .cc-pick-name { font-size: 1.05rem; }
   .cc-pick-front .cc-pick-flip::after { inset: 0 0 0 -8rem; }
   .cc-pick-back { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0.35rem 0.7rem; padding: 0.55rem 0.65rem; }
@@ -2685,8 +2730,10 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-tf-pdf { width: 1.6rem; height: 1.9rem; font-size: 0.56rem; }
   .cc-msg:not(.cc-tf-answer) { max-width: 94%; }
   .cc-kitchen { grid-template-columns: 1fr; }
-  .cc-reel { grid-template-columns: 1fr; grid-template-areas: "title" "photos" "video"; }
+  .cc-reel { grid-template-columns: 1fr; grid-template-areas: "title" "video" "photos"; }
   .cc-reel-video { width: min(15rem, 70%); justify-self: center; }
+  .cc-dance-video video { aspect-ratio: 4 / 5; }
+  .cc-dance-video .cc-loop-controls { right: 0.7rem; bottom: 0.7rem; }
   .cc-stove-chef img { height: 12rem; }
   .cc-sfx { right: -30%; }
 
