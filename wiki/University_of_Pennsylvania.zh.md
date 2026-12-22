@@ -37,7 +37,6 @@ Colar 选修的课程涵盖以下重点方向：
 - **仿真建模与分析 (Simulation Modeling and Analysis)**
 - **机器人学习 (Learning in Robotics)**
 - **营销决策数据分析 (Data Analysis for Marketing Decisions)**
-- **工程创业 (Engineering Entrepreneurship)**
 
 ## 项目领导
 
@@ -55,7 +54,7 @@ Colar 选修的课程涵盖以下重点方向：
 
 ## 在传记中的位置
 
-Colar 于 2025 年迁居费城，此后于 2025 年 11 月创立 [[KitchenSurvivor]]，并在 2026 年初构思了 [[AgentConfig]]。2026 年夏季，即第一学年与第二学年之间，他在 [[ByteDance_TikTok_internship|TikTok]] 实习，并联合创立了[[Tela|织锦]]。早期两款产品在方法论上都借鉴了该项目的量化与建模基础，Colar 明确指出仿真建模与应用机器学习课程，以及上述图像-GPS 项目，与他为 [[KitchenSurvivor|KitchenSurvivor 的边-云推理管道]]所做的设计直接相关。
+Colar 于 2025 年迁居费城，此后于 2025 年 11 月上线 [[KitchenSurvivor]]，并在 2026 年初构思了 [[AgentConfig]]。2026 年夏季，即第一学年与第二学年之间，他在 [[ByteDance_TikTok_internship|TikTok]] 实习，并开始负责[[Tela|织锦]]。早期两款产品在方法论上都借鉴了该项目的量化与建模基础，Colar 明确指出仿真建模与应用机器学习课程，以及上述图像-GPS 项目，与他为 [[KitchenSurvivor|KitchenSurvivor 的边-云推理管道]]所做的设计直接相关。
 
 ## 参见
 

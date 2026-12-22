@@ -1,7 +1,7 @@
 ---
 title: Colar Wang
-subtitle: 宾夕法尼亚大学硕士在读；织锦 (Tela) 联合创始人
-description: Colar Wang 的传记条目。宾夕法尼亚大学系统工程硕士在读，面向服装制造商的企业级 AI 工作台织锦 (Tela) 联合创始人，2026 年夏季任 TikTok AI 产品实习生。
+subtitle: 宾夕法尼亚大学硕士在读；织锦 (Tela) 产品负责人
+description: Colar Wang 的传记条目。宾夕法尼亚大学系统工程硕士在读，面向服装制造商的企业级 AI 工作台织锦 (Tela) 产品负责人，2026 年夏季任 TikTok AI 产品实习生。
 infobox:
   title: Colar Wang
   image: /portrait.jpg
@@ -14,14 +14,14 @@ infobox:
     - label: 职业
       value: |
         硕士研究生
-        创业公司联合创始人
+        AI 产品负责人
     - label: 现任
-      html: '<a href="/zh/wiki/Tela/">Tela (织锦)</a> <i>(联合创始人，负责产品与工程)</i>'
+      html: '<a href="/zh/wiki/Tela/">Tela (织锦)</a> <i>(产品负责人)</i>'
     - label: 曾任
-      html: '<a href="/zh/wiki/ByteDance_TikTok_internship/">TikTok</a> <i>(AI 产品实习生，2026)</i><br/><a href="/zh/wiki/KitchenSurvivor/">KitchenSurvivor</a> <i>(创始人，2025–2026)</i>'
+      html: '<a href="/zh/wiki/ByteDance_TikTok_internship/">TikTok</a> <i>(AI 产品实习生，2026)</i><br/><a href="/zh/wiki/KitchenSurvivor/">KitchenSurvivor</a> <i>(独立开发，2025–2026)</i>'
 ---
 
-**Colar Wang** 是一位硕士研究生与创业公司联合创始人，现居美国。他目前在[[University of Pennsylvania|宾夕法尼亚大学]]攻读系统工程理学硕士学位，同时是面向服装制造商的企业级 AI 工作台 [[Tela|Tela (织锦)]] 的联合创始人。该平台正在一家员工超过 5,000 人的服装制造商处试点。2026 年夏季，他在 [[ByteDance_TikTok_internship|TikTok]] 担任 AI 产品实习生，负责未成年人安全方向大语言模型的评测。
+**Colar Wang** 现居美国，目前在[[University of Pennsylvania|宾夕法尼亚大学]]攻读系统工程理学硕士学位，同时是面向服装制造商的企业级 AI 工作台 [[Tela|Tela (织锦)]] 的产品负责人。该平台正在一家员工超过 5,000 人的服装制造商处试点。2026 年夏季，他在 [[ByteDance_TikTok_internship|TikTok]] 担任 AI 产品实习生，负责未成年人安全方向大语言模型的评测。
 
 在此之前，Colar 独立开发并上线了 iOS 烹饪应用 [[KitchenSurvivor|KitchenSurvivor (云端小灶)]] 和 AI 智能体配置顾问 [[AgentConfig]]。读研之前，他在[[University of Nottingham|诺丁汉大学]]获得金融数学理学学士学位，并先后在[[China_International_Capital_Corporation|中金公司]]、[[CITIC_Futures|中信期货]]和[[China_Galaxy_Securities|中国银河证券]]完成三段金融机构实习。
 
@@ -29,7 +29,7 @@ infobox:
 
 Colar 在上海完成中学教育后赴英国读本科。2025 年 6 月，他从[[University of Nottingham|诺丁汉大学]]获得金融数学理学学士学位（荣誉），并获得国际预科奖学金（International Orientation Scholarship），该奖学金约授予国际申请者中前 5% 的学生。
 
-2025 年 9 月，他进入[[University of Pennsylvania|宾夕法尼亚大学]]工程与应用科学学院攻读系统工程理学硕士，课程包括应用机器学习、深度生成模型、营销决策数据分析和工程创业，预计 2027 年 5 月毕业。
+2025 年 9 月，他进入[[University of Pennsylvania|宾夕法尼亚大学]]工程与应用科学学院攻读系统工程理学硕士，课程包括应用机器学习、深度生成模型和营销决策数据分析，预计 2027 年 5 月毕业。
 
 ## 职业经历
 
@@ -37,7 +37,7 @@ Colar 在上海完成中学教育后赴英国读本科。2025 年 6 月，他从
 
 ### 织锦 Tela (2026 年至今)
 
-2026 年 7 月，Colar 联合创立 [[Tela|Tela (织锦)]]，一个面向服装制造商的企业级 AI 工作台，由他负责产品与工程。平台目前在一家员工超过 5,000 人、为优衣库 (UNIQLO) 和 ZARA 供货的服装制造商处试点。平台上的智能体负责查询面料、款式、客户和订单，修改工作文件，翻译文档，每条回答都注明出处；另有一套用公开数据和该厂历史订单搭建的客户模型，为业务团队给客户做提案时用的季度企划报告提供依据。架构、评测数据和部署细节见[[Tela|主条目]]。
+2026 年 7 月起，Colar 担任 [[Tela|Tela (织锦)]] 的产品负责人，同时负责工程。这是一个面向服装制造商的企业级 AI 工作台。平台目前在一家员工超过 5,000 人、为优衣库 (UNIQLO) 和 ZARA 供货的服装制造商处试点。平台上的智能体负责查询面料、款式、客户和订单，修改工作文件，翻译文档，每条回答都注明出处；另有一套用公开数据和该厂历史订单搭建的客户模型，为业务团队给客户做提案时用的季度企划报告提供依据。架构、评测数据和部署细节见[[Tela|主条目]]。
 
 ### TikTok (2026 年)
 

@@ -1,7 +1,7 @@
 ---
 title: Tela (织锦)
 subtitle: 面向服装制造商的企业级 AI 工作台 (2026)
-description: 织锦 (Tela) 是一个面向服装制造商的企业级 AI 工作台，由 Colar Wang 于 2026 年 7 月联合创立，目前在一家员工超过 5,000 人、为优衣库和 ZARA 供货的服装制造商处试点。
+description: 织锦 (Tela) 是一个面向服装制造商的企业级 AI 工作台，2026 年 7 月启动，Colar Wang 任产品负责人，目前在一家员工超过 5,000 人、为优衣库和 ZARA 供货的服装制造商处试点。
 infobox:
   title: Tela (织锦)
   image: /tela-logo.png
@@ -11,9 +11,9 @@ infobox:
       value: 织锦
     - label: 类型
       value: 面向服装制造的企业级 AI 工作台
-    - label: 创立
+    - label: 启动
       value: 2026 年 7 月
-    - label: 联合创始人
+    - label: 产品负责人
       html: '<a href="/zh/wiki/Colar_Wang/">Colar Wang</a> <i>(负责产品与工程)</i>'
     - label: 状态
       value: 试点中
@@ -25,7 +25,7 @@ infobox:
       value: Python (FastAPI)、Next.js / React / TypeScript、SQLite、Model Context Protocol
 ---
 
-**织锦** (Tela) 是一个面向服装制造商的企业级 AI 工作台，由 [[Colar Wang|Colar]] 于 2026 年 7 月联合创立。平台目前在一家员工超过 5,000 人、为优衣库 (UNIQLO) 和 ZARA 供货的服装制造商处试点：智能体负责查询面料、款式、客户和订单，修改工作文件，翻译文档，每条回答都注明出处。Colar 负责产品与工程。
+**织锦** (Tela) 是一个面向服装制造商的企业级 AI 工作台，2026 年 7 月启动，[[Colar Wang|Colar]] 任产品负责人，同时负责工程。平台目前在一家员工超过 5,000 人、为优衣库 (UNIQLO) 和 ZARA 供货的服装制造商处试点：智能体负责查询面料、款式、客户和订单，修改工作文件，翻译文档，每条回答都注明出处。
 
 ## 背景
 
