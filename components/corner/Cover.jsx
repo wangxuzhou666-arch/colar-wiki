@@ -25,7 +25,7 @@ export default function Cover({ lang = "en" }) {
   const other = lang === "zh" ? "en" : "zh";
   const { navigate } = useCurtain();
   const router = useRouter();
-  const [lit, bind] = useHoverLock(null);
+  const [lit, bind, setLit] = useHoverLock(null);
   const [step, setStep] = useState(0);
   const links = useRef({});
   const { pop } = useSound();
@@ -49,6 +49,7 @@ export default function Cover({ lang = "en" }) {
   const open = (e, s) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    setLit(s.key);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduce) {
       links.current[s.key]?.animate([{ transform: "scale(1.15)" }, { transform: "scale(1)" }], {

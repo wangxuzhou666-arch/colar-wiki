@@ -3,6 +3,7 @@
 // 经历：卡片左右交错，一条 S 形墨线按时间串起每一站。
 // 往下滑时墨线跟着画出来，线头顶着 Colar 的头像往前走；墨线到哪一站，那张卡片就从一侧弹回原位，
 // 并自动点亮、弹出这一站的关键词便签。悬浮锁定照旧：碰到哪一站就点亮哪一站。
+// 窄屏时便签排在卡片下面，而且一直开着：边滚边展开、收起的话，下面的卡片会整段往上跳，墨线也要重画。
 // 最后一站之后，虚线接着通向「未完待续」：那段路还没走，墨线不画过去，线头停在最后一站。
 
 import { useEffect, useRef, useState } from "react";
@@ -51,6 +52,7 @@ export default function Experience({ lang }) {
   const tipRef = useRef(null);
   const lastReached = useRef(null);
   const endLock = useRef(false);
+  const tipY = useRef(null);
 
   // 量出每个徽章的中心，连成曲线；尺寸变化时重算。
   useEffect(() => {
@@ -65,7 +67,8 @@ export default function Experience({ lang }) {
       // 「未完待续」那段单独一条虚线，不并进墨线的路径：减少动态效果时墨线整条画满，这段也不会被画实。
       const sign = wrap.querySelector(".cc-path-next .cc-continued span");
       const next = sign && points.length ? curveThrough([points[points.length - 1], centerOf(sign)]) : null;
-      setGeo({ w: wrap.offsetWidth, h: wrap.offsetHeight, d: curveThrough(points), next, ys: points.map((p) => p.y) });
+      const stacked = getComputedStyle(wrap.querySelector(".cc-note")).position !== "absolute";
+      setGeo({ w: wrap.offsetWidth, h: wrap.offsetHeight, d: curveThrough(points), next, ys: points.map((p) => p.y), stacked });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -110,7 +113,8 @@ export default function Experience({ lang }) {
       return total;
     };
 
-    let current = 0;
+    // 重新量过尺寸（转屏、改窗口大小）时，从线头现在的高度接着画，不从头再来一遍。
+    let current = tipY.current === null ? 0 : lengthAtY(tipY.current);
     let target = 0;
     let frame = 0;
     const paint = () => {
@@ -121,6 +125,7 @@ export default function Experience({ lang }) {
       ink.style.strokeDashoffset = offset;
       shadow.style.strokeDashoffset = offset;
       const pt = ink.getPointAtLength(current);
+      tipY.current = pt.y;
       tip.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
       if (current !== target) frame = requestAnimationFrame(paint);
     };
@@ -181,7 +186,7 @@ export default function Experience({ lang }) {
               <button
                 type="button"
                 className="cc-stop-card"
-                aria-expanded={on}
+                aria-expanded={geo?.stacked ? undefined : on}
                 aria-controls={`stop-note-${i}`}
                 {...bind(i)}
                 onClick={() => setLit(i)}
@@ -196,7 +201,7 @@ export default function Experience({ lang }) {
                   <span className="cc-stop-when">{c.when}</span>
                 </span>
               </button>
-              <div id={`stop-note-${i}`} className="cc-note" hidden={!on}>
+              <div id={`stop-note-${i}`} className="cc-note" hidden={!on && !geo?.stacked}>
                 <ul className="cc-tags cc-tags--small">
                   {c.tags.map((tag) => (
                     <li key={tag}>{tag}</li>
