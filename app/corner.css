@@ -233,6 +233,7 @@ body:has(.cc) {
 .cc-menu a.is-lit::before { opacity: 1; transform: scale(1) rotate(-1.5deg); }
 .cc-menu a:active::before { transform: scale(0.94) rotate(-1.5deg); }
 .cc-menu a:focus-visible { outline-color: var(--ink); }
+.cc-menu-label { white-space: nowrap; }
 
 .cc-num {
   flex: none;
@@ -1952,6 +1953,7 @@ body:has(.cc) {
   transition: translate 0.7s var(--spring), opacity 0.35s ease-out;
 }
 .cc-path.is-flow .cc-stop:not(.is-reached) { opacity: 0.3; translate: 0 44px; }
+.cc-path.is-flow .cc-stop.is-lit { opacity: 1; }
 .cc-path.is-flow .cc-stop.is-reached .cc-stop-badge { animation: cc-stamp 0.5s var(--spring) both; }
 @keyframes cc-stamp { 0% { scale: 1; } 40% { scale: 1.18; rotate: -6deg; } 100% { scale: 1; rotate: 0deg; } }
 
@@ -2179,9 +2181,8 @@ body:has(.cc) {
 .cc-rrow-name { font-size: 1.08rem; font-weight: 800; line-height: 1.3; }
 .cc-rrow-when { flex: none; font-size: 0.86rem; font-weight: 600; opacity: 0.85; }
 
+.cc-rslot { position: sticky; top: calc(var(--bar-h) + 1.5rem); }
 .cc-rbig {
-  position: sticky;
-  top: calc(var(--bar-h) + 1.5rem);
   min-height: 19rem;
   padding: clamp(1.3rem, 2.6vw, 2rem);
   background: var(--white);
@@ -2203,13 +2204,11 @@ body:has(.cc) {
 .cc-rbig-how { max-width: 44ch; margin: 0.5rem 0 0; line-height: 1.55; }
 .cc-rbig .cc-tags { margin-bottom: 1.2rem; }
 .cc-rfig { margin: 1.1rem 0 0.9rem; }
-/* 宽高都随图片比例：限高时框跟着图片收窄，不留白边 */
+/* 宽度按图片比例从限高算出来：框跟着图片收窄，不留白边；图还没到时也先占好位置 */
 .cc-rfig img {
   display: block;
-  width: auto;
-  max-width: 100%;
+  width: min(100%, min(19rem, 38svh) * var(--ar));
   height: auto;
-  max-height: min(19rem, 38svh);
   background: var(--white);
   border: 2.5px solid var(--ink);
   border-radius: 6px;
@@ -2634,7 +2633,7 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 1100px) {
-  /* 便签放不到旁边时，排在卡片下面 */
+  /* 便签放不到旁边时，排在卡片下面，而且一直开着：版面高度固定，滚动和点按都不会把卡片推走 */
   .cc-note,
   .cc-stop.is-right .cc-note {
     position: relative;
@@ -2642,9 +2641,10 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
     left: auto;
     right: auto;
     width: auto;
-    margin: 0.8rem 0 0 1.25rem;
+    margin: 0.8rem 0.5rem 0 1.25rem;
     rotate: -1deg;
   }
+  .cc-note[hidden] { display: block; }
 }
 
 @media (max-width: 1100px) {
@@ -2665,8 +2665,10 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-worktab { padding: 0.45rem 0.85rem 0.5rem; }
   .cc-worktab-name { font-size: 1.6rem; }
   .cc-worktab-line { display: none; }
-  .cc-research { grid-template-columns: 1fr; }
-  .cc-rbig { position: relative; top: auto; order: -1; min-height: 0; }
+  /* 说明那一行至少留到页脚正好贴着屏幕底：换成短的说明时页面不会缩，清单就不会从手指或鼠标底下挪走 */
+  .cc-research { grid-template-columns: 1fr; grid-template-rows: auto minmax(calc(100svh - var(--bar-h) - 14rem), auto); }
+  .cc-rslot { position: static; scroll-margin: calc(var(--bar-h) + 1rem) 0 1.75rem; }
+  .cc-rbig { min-height: 0; }
   .cc-art-grid { grid-template-columns: 1fr; grid-template-areas: "facts" "prose"; }
   .cc-factcard { max-width: 26rem; }
 }
@@ -2682,10 +2684,28 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
     position: absolute;
     right: -6vw;
     bottom: 0;
-    z-index: 0;
     pointer-events: none;
   }
-  .cc-bubble { display: none; }
+  /* 菜单占着左边，气泡改放到头顶，尖角朝下指着人；宽度给左边的名字让位 */
+  .cc-bubble {
+    top: auto;
+    right: calc(6vw + 1rem);
+    bottom: calc(var(--hs, 1) * 100% + 0.9rem);
+    max-width: min(100vw - 12.4rem, 13rem);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.92rem;
+    text-wrap: balance;
+    transform-origin: 80% 100%;
+  }
+  /* 中文只在标点处断行：屏幕越窄字越小一点，十个字的那句才能放进一行 */
+  .cc:lang(zh-CN) .cc-bubble { font-size: clamp(0.8rem, (100vw - 14.4rem) / 10, 0.92rem); }
+  /* 尖角只画露在气泡外面的那一半，不然会盖住最后一行字的下沿 */
+  .cc-bubble::after {
+    right: 2.4rem;
+    bottom: -11px;
+    transform: rotate(45deg) skew(12deg, 12deg);
+    clip-path: polygon(100% -16%, 100% 100%, -16% 100%);
+  }
   .cc-rays-step { left: 80%; top: 78%; }
 
   .cc-bar-home span { display: none; }
@@ -2835,8 +2855,10 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-lost-art { height: 300px; justify-self: center; }
 }
 
-/* 最窄的手机：审核单只留原款，去掉头像，给款名和章让位 */
+/* 最窄的手机：中文气泡放不下整句，按普通方式断行，免得逗号跑到行首；
+   审核单只留原款，去掉头像，给款名和章让位 */
 @media (max-width: 340px) {
+  .cc:lang(zh-CN) .cc-bubble { word-break: normal; }
   .cc-tf-trio .cc-garment:not(:first-child),
   .cc-tf-by svg { display: none; }
 }

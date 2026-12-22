@@ -385,7 +385,7 @@ taken the same day.
 - updated: wiki/KitchenSurvivor.md, wiki/KitchenSurvivor.zh.md (2025–2026; status; 2,540 downloads, 100+ DAU, 25.8 percent conversion; funnel analysis replaces unsourced task-completion and active-user figures)
 - updated: wiki/China_Galaxy_Securities.md, wiki/China_Galaxy_Securities.zh.md (execution cost analysis leads; LSTM–XGBoost work and figures kept as secondary; removed the unsourced 33 percent backtest return, the 30 percent stability claim and the millisecond-scale pipeline claim)
 - updated: wiki/CITIC_Futures.md, wiki/CITIC_Futures.zh.md (Hygon equity research and DCF valuation replace strategy prototyping and compliance framing)
-- updated: wiki/University_of_Pennsylvania.md, wiki/University_of_Pennsylvania.zh.md (September 2025 – May 2027 per I-20; coursework; Stable Diffusion editing project)
+- updated: wiki/University_of_Pennsylvania.md, wiki/University_of_Pennsylvania.zh.md (September 2025 – May 2027; coursework; Stable Diffusion editing project)
 - updated: wiki/index.md
 - updated: components/WikiChrome.jsx (Tela in sidebar; footer date)
 - updated: public/Colar_Wang_Resume.pdf (AI PM master, phone number removed, rendered from a scratch copy; masters untouched)
@@ -406,3 +406,10 @@ Source: a copy review of the full site text.
 
 - updated: lib/corner.js, lib/corner-meta.js, components/corner/sections/About.jsx (About opens with the graduation date and the roles Wang is open to; Tela is linked from the Now card; the résumé button comes first)
 - updated: public/Colar_Wang_Resume.pdf (site version of the current AI PM master, rendered from a scratch copy; masters untouched)
+
+## [2026-12-22] update | phone layout and smaller portrait
+
+- fixed:   components/corner/useHoverLock.js, components/corner/Cover.jsx (touch selects on release, so a tap or a swipe no longer lights the wrong item)
+- fixed:   components/corner/sections/Research.jsx, components/corner/sections/Experience.jsx, app/corner.css (on narrow screens the research details sit below the list, the experience notes stay open, and the cover shows the speech bubble)
+- updated: public/portrait.jpg (689 × 1000, metadata removed)
+- updated: lib/action/wiki-content.js (expected graduation is May 2027, as in the résumé)
