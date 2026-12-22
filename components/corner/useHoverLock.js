@@ -49,7 +49,7 @@ export default function useHoverLock(initial = null, { delay = 0, tone = null } 
       onPointerMove: (e) => {
         if (e.pointerType !== "mouse" || aim.current === key || !canHover()) return;
         const [x, y] = at.current;
-        if (Math.abs(e.clientX - x) < 1 && Math.abs(e.clientY - y) < 1) return;
+        if (e.clientX === x && e.clientY === y) return;
         aim.current = key;
         clearTimeout(timer.current);
         if (delay > 0) timer.current = setTimeout(() => light(key), delay);
