@@ -368,7 +368,9 @@ body:has(.cc) {
 }
 
 .cc-bar-menu { flex: 1; min-width: 0; display: flex; align-items: center; }
-.cc-bar-nav { display: flex; gap: 0.4rem; }
+/* 字号调得很大、一行放不下时可以横滑，不会压到右边的按钮 */
+.cc-bar-nav { display: flex; gap: 0.4rem; min-width: 0; padding-block: 4px; overflow-x: auto; scrollbar-width: none; }
+.cc-bar-nav::-webkit-scrollbar { display: none; }
 .cc-bar-nav .cc-num { display: none; }
 
 .cc-pill {
@@ -418,7 +420,9 @@ body:has(.cc) {
     transform-origin: 2.5rem 0;
     animation: cc-pop 0.3s var(--spring) both;
   }
-  .cc-bar-nav .cc-pill {
+  .cc-bar-nav.is-open .cc-pill {
+    position: relative;
+    isolation: isolate;
     gap: 0.75rem;
     padding: 0.42rem 1rem 0.42rem 0.45rem;
     border: 0;
@@ -429,10 +433,22 @@ body:has(.cc) {
     font-weight: 400;
     letter-spacing: 0.03em;
   }
-  .cc:lang(zh-CN) .cc-bar-nav .cc-pill { font-weight: 700; }
-  .cc-bar-nav .cc-pill.is-active { background: var(--red); clip-path: polygon(0 9%, 99% 0, 100% 90%, 1% 100%); }
-  .cc-bar-nav .cc-num { display: grid; }
-  .cc-bar-nav .is-active .cc-num { background: var(--white); border-color: var(--white); color: var(--red); }
+  .cc:lang(zh-CN) .cc-bar-nav.is-open .cc-pill { font-weight: 700; }
+  .cc-bar-nav.is-open .cc-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: polygon(0 9%, 99% 0, 100% 90%, 1% 100%);
+  }
+  .cc-bar-nav.is-open .is-active::before { background: var(--red); }
+  .cc-bar-nav.is-open .cc-num { display: grid; }
+  .cc-bar-nav.is-open .is-active .cc-num { background: var(--white); border-color: var(--white); color: var(--red); }
+}
+/* 没有 JS 时菜单点不开，改回一行可以横滑的链接 */
+@media (max-width: 960px) and (scripting: none) {
+  .cc .cc-bar-toggle { display: none; }
+  .cc-bar-nav { display: flex; }
 }
 
 .cc-bar-lang { flex: none; }
@@ -702,6 +718,8 @@ body:has(.cc) {
 @media (hover: hover) {
   .cc-pill:hover { background: var(--yellow-hi); transform: translateY(-2px); }
   .cc-pill.is-active:hover { background: var(--ink); }
+  .cc-bar-nav.is-open .cc-pill:hover { background: none; transform: none; }
+  .cc-bar-nav.is-open .cc-pill:not(.is-active):hover::before { background: var(--yellow); }
   .cc-sound:is(.is-ready, .is-on):hover { background: var(--red); }
   .cc-bar-home:hover img { rotate: -10deg; }
   .cc-bar-close:hover { rotate: 90deg; }

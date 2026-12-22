@@ -20,7 +20,7 @@ export default function CornerBar({ lang = "en", active, langHref }) {
   const toggleRef = useRef(null);
   const { pop } = useSound();
 
-  // 展开后，点别处或按 Esc 收起。外壳也在听 Esc（回封面），所以在捕获阶段先拦下。
+  // 展开后，点别处、按 Esc 或窗口变宽都收起。外壳也在听 Esc（回封面），所以在捕获阶段先拦下。
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -32,13 +32,23 @@ export default function CornerBar({ lang = "en", active, langHref }) {
     const onDown = (e) => {
       if (!menuRef.current?.contains(e.target)) setOpen(false);
     };
+    const narrow = window.matchMedia("(max-width: 960px)");
+    const onResize = () => setOpen(false);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("pointerdown", onDown);
+    narrow.addEventListener("change", onResize);
     return () => {
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("pointerdown", onDown);
+      narrow.removeEventListener("change", onResize);
     };
   }, [open]);
+
+  // 选好就收起。选的是当前页时不会跳转，焦点还给按钮
+  const onPick = (key) => {
+    setOpen(false);
+    if (key === active) toggleRef.current?.focus();
+  };
 
   // 键盘走出菜单也收起
   const onBlur = (e) => {
@@ -76,7 +86,7 @@ export default function CornerBar({ lang = "en", active, langHref }) {
                 href={sectionHref(s.key, lang)}
                 aria-current={active === s.key ? "page" : undefined}
                 word="WHOOSH!"
-                onClick={() => setOpen(false)}
+                onClick={() => onPick(s.key)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && active !== s.key && pop()}
               >
                 <span className="cc-num" aria-hidden="true">
