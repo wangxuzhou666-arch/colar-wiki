@@ -401,3 +401,8 @@ Source: a copy review of the full site text.
 - updated: wiki/AgentConfig.zh.md (infobox 技术栈 now matches the English page: Next.js, Supabase, Vercel)
 - updated: wiki/University_of_Pennsylvania.zh.md (one mistranslated sentence about the model compression work)
 - fixed:   bold and italic markers that showed as literal asterisks on the Chinese AgentConfig and University of Pennsylvania pages
+
+## [2026-12-21] update | About page and résumé file
+
+- updated: lib/corner.js, lib/corner-meta.js, components/corner/sections/About.jsx (About opens with the graduation date and the roles Wang is open to; Tela is linked from the Now card; the résumé button comes first)
+- updated: public/Colar_Wang_Resume.pdf (site version of the current AI PM master, rendered from a scratch copy; masters untouched)
