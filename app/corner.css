@@ -686,19 +686,20 @@ body:has(.cc) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 4rem);
-  align-items: start;
 }
+/* 左栏和照片墙一样高：主标题对着第一排，资料卡的底边和第二排齐 */
+.cc-about-text { display: flex; flex-direction: column; }
 .cc-about-line {
   max-width: 34ch;
   margin: 0;
-  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.25;
 }
 /* 一句一块，每句自己平衡断行；固定词组不拆开 */
 .cc-about-sentence { display: block; text-wrap: balance; }
 /* 第一句是主标题；第二句是副标题，小一号、细一档，一眼先看到主标题 */
-.cc-about-sentence + .cc-about-sentence { margin-top: 0.55em; font-size: 0.78em; font-weight: 500; line-height: 1.45; }
+.cc-about-sentence + .cc-about-sentence { margin-top: 0.8em; font-size: 0.78em; font-weight: 500; line-height: 1.4; }
 .cc-nowrap { white-space: nowrap; }
 .cc-about-link {
   color: inherit;
@@ -713,7 +714,8 @@ body:has(.cc) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
-  margin: 1.6rem 0 0;
+  margin: auto 0 0;
+  padding-top: 1.6rem;
 }
 .cc-facts div {
   padding: 0.75rem 1rem;
@@ -732,7 +734,7 @@ body:has(.cc) {
   vertical-align: 0.2em;
   background: var(--red);
 }
-.cc-facts dd { margin: 0.2rem 0 0; font-weight: 600; line-height: 1.4; }
+.cc-facts dd { margin: 0.2rem 0 0; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 
 /* 拍立得墙：三列网格，横竖对齐摆正；排与排留出间距，图注不会被下一排压住。
    锁定的那张歪一点、放大、浮到最上面 */
@@ -741,6 +743,7 @@ body:has(.cc) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.3rem 0.7rem;
+  align-content: space-between;
   margin: 0;
   padding: 0.75rem 0.5rem 0;
 }

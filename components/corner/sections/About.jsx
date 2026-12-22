@@ -1,6 +1,6 @@
 "use client";
 
-// 简介：主标题一句、副标题一句（Tela 链到作品页）、四条资料、两个按钮，右边一面六张的拍立得墙，旅行和做菜穿插，街舞那张点进去看视频。
+// 简介：做什么一句、求职方向一句、两个按钮（简历放主位，第一屏就能点到）、四条资料（Tela 链到作品页），右边一面六张的拍立得墙，旅行和做菜穿插，街舞那张点进去看视频。
 // 拍立得排成对齐的网格，也是悬浮锁定：碰到哪张，哪张歪一下、浮到最上面，保持到碰下一张。
 
 import { ABOUT, UI, sectionHref, wikiHref } from "@/lib/corner";
@@ -44,22 +44,22 @@ export default function About({ lang }) {
             </span>
           ))}
         </p>
-        <dl className="cc-facts cc-up" style={{ "--i": 1 }}>
+        <p className="cc-actions cc-up" style={{ "--i": 1 }}>
+          <a className="cc-btn" href="/Colar_Wang_Resume.pdf">
+            {t.resume}
+          </a>
+          <CurtainLink className="cc-btn cc-btn--ghost" href={wikiHref("Colar_Wang", lang)}>
+            {t.fullBio}
+          </CurtainLink>
+        </p>
+        <dl className="cc-facts cc-up" style={{ "--i": 2 }}>
           {a.facts.map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>{richLine(v, lang)}</dd>
             </div>
           ))}
         </dl>
-        <p className="cc-actions cc-up" style={{ "--i": 2 }}>
-          <CurtainLink className="cc-btn" href={wikiHref("Colar_Wang", lang)}>
-            {t.fullBio}
-          </CurtainLink>
-          <a className="cc-btn cc-btn--ghost" href="/Colar_Wang_Resume.pdf">
-            {t.resume}
-          </a>
-        </p>
       </div>
 
       <ul className="cc-wall cc-up" style={{ "--i": 2 }} aria-label={a.photosLabel}>
