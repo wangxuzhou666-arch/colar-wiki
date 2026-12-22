@@ -114,4 +114,4 @@ guarantee — and has drawn a direct line from it to his
 - [[Colar Wang]]
 - [[Tela]]
 - [[AgentConfig]]
-- [[ByteDance_TikTok_internship]]
+- [[ByteDance_TikTok_internship|ByteDance / TikTok internship]]

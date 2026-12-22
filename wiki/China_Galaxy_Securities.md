@@ -79,7 +79,7 @@ gate that decides model changes in [[Tela]].
 ## See also
 
 - [[Colar Wang]]
-- [[CITIC_Futures]]
+- [[CITIC_Futures|CITIC Futures]]
 - [[University of Nottingham]] — concurrent institution
-- [[ByteDance_TikTok_internship]]
+- [[ByteDance_TikTok_internship|ByteDance / TikTok internship]]
 - [[Tela]]

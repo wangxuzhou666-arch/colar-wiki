@@ -111,6 +111,6 @@ and are deployed on Alibaba Cloud.
 ## See also
 
 - [[Colar_Wang|Colar Wang]]
-- [[ByteDance_TikTok_internship]]
+- [[ByteDance_TikTok_internship|ByteDance / TikTok internship]]
 - [[KitchenSurvivor]]
 - [[AgentConfig]]

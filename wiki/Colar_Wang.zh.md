@@ -10,7 +10,7 @@ infobox:
     - label: 国籍
       value: 中国
     - label: 教育
-      html: '<a href="/zh/wiki/University_of_Nottingham/">诺丁汉大学</a> (理学学士, 2025)<br/><a href="/zh/wiki/University_of_Pennsylvania/">宾夕法尼亚大学</a> (理学硕士, 预计 2027)'
+      html: '<a href="/zh/wiki/University_of_Nottingham/">诺丁汉大学</a> (理学学士，2025)<br/><a href="/zh/wiki/University_of_Pennsylvania/">宾夕法尼亚大学</a> (理学硕士，预计 2027)'
     - label: 职业
       value: |
         硕士研究生
@@ -18,7 +18,7 @@ infobox:
     - label: 现任
       html: '<a href="/zh/wiki/Tela/">Tela (织锦)</a> <i>(联合创始人，负责产品与工程)</i>'
     - label: 曾任
-      html: '<a href="/zh/wiki/ByteDance_TikTok_internship/">TikTok</a> <i>(AI 产品实习生, 2026)</i><br/><a href="/zh/wiki/KitchenSurvivor/">KitchenSurvivor</a> <i>(创始人, 2025–2026)</i>'
+      html: '<a href="/zh/wiki/ByteDance_TikTok_internship/">TikTok</a> <i>(AI 产品实习生，2026)</i><br/><a href="/zh/wiki/KitchenSurvivor/">KitchenSurvivor</a> <i>(创始人，2025–2026)</i>'
 ---
 
 **Colar Wang** 是一位硕士研究生与创业公司联合创始人，现居美国。他目前在[[University of Pennsylvania|宾夕法尼亚大学]]攻读系统工程理学硕士学位，同时是面向服装制造商的企业级 AI 工作台 [[Tela|Tela (织锦)]] 的联合创始人。该平台正在一家员工超过 5,000 人的服装制造商处试点。2026 年夏季，他在 [[ByteDance_TikTok_internship|TikTok]] 担任 AI 产品实习生，负责未成年人安全方向大语言模型的评测。

@@ -59,6 +59,6 @@ his undergraduate years.
 ## See also
 
 - [[Colar Wang]]
-- [[China_International_Capital_Corporation]]
+- [[China_International_Capital_Corporation|China International Capital Corporation]]
 - [[China Galaxy Securities]]
 - [[University of Nottingham]]
