@@ -413,3 +413,8 @@ Source: a copy review of the full site text.
 - fixed:   components/corner/sections/Research.jsx, components/corner/sections/Experience.jsx, app/corner.css (on narrow screens the research details sit below the list, the experience notes stay open, and the cover shows the speech bubble)
 - updated: public/portrait.jpg (689 × 1000, metadata removed)
 - updated: lib/action/wiki-content.js (expected graduation is May 2027, as in the résumé)
+
+## [2026-12-22] update | Chinese role titles and course list
+
+- updated: lib/corner.js, lib/corner-meta.js, wiki/Colar_Wang.zh.md, wiki/Tela.zh.md (role titles for Tela and KitchenSurvivor)
+- updated: wiki/University_of_Pennsylvania.zh.md (course list)
