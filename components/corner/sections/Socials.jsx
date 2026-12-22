@@ -52,6 +52,7 @@ export default function Socials({ lang }) {
           lights={DANCE.lights}
           sound
           soundText
+          autoSound
         />
       </section>
 

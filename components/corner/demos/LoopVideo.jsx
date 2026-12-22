@@ -2,56 +2,108 @@
 
 // 循环短片：静音自动循环，像动图一样；滚进视口才播放，离开就停，省流量也省电。
 // 角落有暂停键（动画超过 5 秒必须能停）；带声音的片子再加一个开声音的按钮，出声时背景音乐让开。
+// autoSound：网站声音开着时，滚到这支片子就淡入原声、背景音乐让开，滑走再切回背景音乐。
+// 浏览器不许没被点过的页面出声，所以直接打开这一页的人先看到静音画面，点一下任意位置才有声音。
 // lights 是 [秒, 颜色] 列表：播到哪，外框的 --light 就跟着换成那一段的颜色。
 // 系统开了「减弱动效」时不自动播放，停在封面，点播放才开始。
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { VIDEO_UI } from "@/lib/corner-demos";
-import { useSound } from "../Sound";
+import { GESTURES, useSound } from "../Sound";
 
-export default function LoopVideo({ src, poster, width, height, label, lang, sound = false, soundText = false, lights, className = "" }) {
+export default function LoopVideo({ src, poster, width, height, label, lang, sound = false, soundText = false, autoSound = false, lights, className = "" }) {
   const ui = VIDEO_UI[lang];
-  const { hush } = useSound();
+  const { on, playing, hush } = useSound();
   const ref = useRef(null);
   const boxRef = useRef(null);
   const [paused, setPaused] = useState(true);
   const [muted, setMuted] = useState(true);
+  const [inView, setInView] = useState(false);
   const userPaused = useRef(false);
+  const choice = useRef(null); // 访客自己按过声音键：true 要声音，false 不要；没按过就是 null
+  const fading = useRef(0);
 
-  // 在视口里、标签页也在前台时才播；浏览器不让带声音自动播，就退回静音播。
-  const play = () => {
+  // 浏览器不让带声音播，就退回静音播。
+  const play = useCallback(() => {
     const v = ref.current;
     v.play().catch((err) => {
       if (err.name !== "NotAllowedError" || v.muted) return;
       v.muted = true;
       v.play().catch(() => {});
     });
-  };
+  }, []);
+
+  // 原声淡入淡出（iOS 上 volume 是只读的，那里就是直接切）。
+  const fade = useCallback((to, ms, then) => {
+    cancelAnimationFrame(fading.current);
+    const v = ref.current;
+    const from = v.volume;
+    const begin = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, Math.max(0, (now - begin) / Math.max(ms, 1)));
+      v.volume = from + (to - from) * k;
+      if (k < 1) fading.current = requestAnimationFrame(step);
+      else then?.();
+    };
+    fading.current = requestAnimationFrame(step);
+  }, []);
 
   useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) userPaused.current = true;
-    let inView = false;
-    const sync = () => {
-      if (inView && !document.hidden) {
-        if (!userPaused.current) play();
-      } else v.pause();
-    };
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        sync();
-      },
-      { threshold: 0.4 }
-    );
-    io.observe(v);
-    document.addEventListener("visibilitychange", sync);
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.4 });
+    io.observe(ref.current);
     return () => {
       io.disconnect();
-      document.removeEventListener("visibilitychange", sync);
+      cancelAnimationFrame(fading.current);
     };
   }, []);
+
+  // 在视口里、标签页也在前台时才播；滑走时原声先淡出再停。
+  useEffect(() => {
+    const v = ref.current;
+    const sync = () => {
+      if (document.hidden) v.pause();
+      else if (!inView) fade(0, v.muted || v.paused ? 0 : 300, () => v.pause());
+      else {
+        fade(1, 500);
+        if (!userPaused.current) play();
+      }
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, [inView, play, fade]);
+
+  // 网站的声音开关一动，就重新跟着它走，不再记着之前在视频上按过什么。
+  useEffect(() => {
+    choice.current = null;
+  }, [on]);
+
+  useEffect(() => {
+    if (!autoSound || !inView) return;
+    const v = ref.current;
+    const wanted = () => choice.current ?? on;
+    if (!wanted()) {
+      v.muted = true;
+      return;
+    }
+    const speak = () => {
+      if (!v.muted || !wanted() || userPaused.current) return;
+      v.volume = 0;
+      v.muted = false;
+      play();
+      fade(1, 500);
+    };
+    if (playing || navigator.userActivation?.hasBeenActive) speak();
+    // 还没被点过：等第一次点击，同时拦下背景音乐，免得它先响一声
+    const onGesture = (e) => {
+      if (!v.muted || (e.target instanceof Element && e.target.closest(".cc-sound, .cc-loop-btn"))) return;
+      hush(true);
+      speak();
+    };
+    GESTURES.forEach((type) => window.addEventListener(type, onGesture, true));
+    return () => GESTURES.forEach((type) => window.removeEventListener(type, onGesture, true));
+  }, [autoSound, inView, on, playing, play, fade, hush]);
 
   const audible = sound && !paused && !muted;
   useEffect(() => {
@@ -82,12 +134,15 @@ export default function LoopVideo({ src, poster, width, height, label, lang, sou
   const toggle = () => {
     const v = ref.current;
     userPaused.current = !v.paused;
-    if (v.paused) play();
-    else v.pause();
+    if (v.paused) {
+      if (autoSound && (choice.current ?? on)) v.muted = false;
+      play();
+    } else v.pause();
   };
 
   const toggleSound = () => {
     const v = ref.current;
+    choice.current = v.muted;
     v.muted = !v.muted;
     if (!v.muted && v.paused) {
       userPaused.current = false;

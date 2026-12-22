@@ -1297,11 +1297,11 @@ body:has(.cc) {
 .cc-tf-q.is-waiting,
 .cc-tf-ghost { visibility: hidden; }
 
-/* 步骤条：六个圆点，之间的轨道从上一步的圆心连到这一步；正在跑的那段虚线往前流 */
+/* 步骤条：七个圆点，之间的轨道从上一步的圆心连到这一步；正在跑的那段虚线往前流 */
 .cc-tf-steps {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   margin: 0;
   padding: 0;
 }
@@ -1590,6 +1590,55 @@ body:has(.cc) {
 .cc-light::before,
 .cc-light::after { content: ""; width: 0.7rem; height: 0.7rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--ink); }
 .cc-light.is-medium::after { background: transparent; }
+
+/* 审核：推荐单上逐款打勾，盖章，沿虚线送到客户卡，PDF 落在卡上。
+   显示时用 inherit 不用 visible，不然藏起来的撑高层里那一份也会露出来 */
+.cc-tf-review { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(3rem, 0.4fr) minmax(0, 1fr); align-items: center; }
+.cc-tf-sheet {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.cc-tf-by { display: flex; align-items: center; gap: 0.5rem; min-height: 2.2rem; margin: 0; font-size: 1.05rem; font-weight: 800; }
+.cc-tf-by svg { width: 1.9rem; height: 1.9rem; padding: 0.15rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.cc-tf-sheet ul { list-style: none; flex: 1; display: grid; grid-auto-rows: 1fr; gap: 0.6rem; margin: 0; padding: 0; }
+.cc-tf-sheet li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; padding: 0.35rem 0.8rem 0.35rem 0.6rem; border-radius: 10px; background: var(--tint); line-height: 1.25; }
+.cc-tf-trio { display: flex; align-items: flex-end; }
+.cc-tf-trio .cc-garment { width: auto; height: 4.7rem; }
+.cc-tf-trio .cc-garment:not(:first-child) { height: 3.6rem; margin-left: -0.5rem; }
+.cc-tf-ok { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2.5px dashed rgb(26 34 56 / 0.4); border-radius: 50%; background: var(--white); }
+.cc-tf-ok svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: var(--white); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.is-ok .cc-tf-ok { border: 2.5px solid var(--ink); background: var(--red); animation: cc-pop 0.35s var(--spring); }
+.cc-tf-stamp {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.8rem;
+  padding: 0.3rem 0.8rem 0.2rem;
+  border: 3.5px solid var(--red);
+  border-radius: 8px;
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1;
+  rotate: -6deg;
+  visibility: hidden;
+}
+.cc:lang(zh-CN) .cc-tf-stamp { font-weight: 800; }
+.is-approved .cc-tf-stamp { visibility: inherit; animation: cc-tf-pin 0.3s var(--spring) both; }
+.cc-tf-send { position: relative; justify-self: center; width: calc(100% - 1.2rem); height: 4px; background: repeating-linear-gradient(90deg, rgb(26 34 56 / 0.25) 0 7px, transparent 7px 12px) 0 0 / 12px 4px; }
+.cc-tf-send::after { content: ""; position: absolute; top: 50%; right: -0.5rem; width: 0.9rem; height: 1.1rem; background: rgb(26 34 56 / 0.3); clip-path: polygon(0 0, 100% 50%, 0 100%); translate: 0 -50%; }
+.is-approved .cc-tf-send { background-image: repeating-linear-gradient(90deg, var(--red) 0 7px, transparent 7px 12px); animation: cc-tf-flow 0.4s linear infinite; }
+.is-approved .cc-tf-send::after { background: var(--red); }
+.cc-tf-review .cc-tf-brand { position: relative; }
+.cc-tf-review .cc-tf-pdf { position: absolute; top: -1.1rem; right: 1rem; font-size: 0.62rem; opacity: 1; rotate: 6deg; visibility: hidden; }
+.is-approved .cc-tf-brand .cc-tf-pdf { visibility: inherit; animation: cc-tf-pin 0.4s 0.35s var(--spring) both; }
 
 /* 回答：一句话加一个 PDF。位置从头占好：没轮到它时是虚线框和三个跳动的点，轮到了才变成实线气泡 */
 .cc-tf-answer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem 1.2rem; align-self: stretch; max-width: none; margin-top: 0.3rem; visibility: hidden; animation: none; }
@@ -2147,6 +2196,7 @@ body:has(.cc) {
   text-shadow: 4px 4px 0 var(--ink);
 }
 .cc-rbig-cap { max-width: 34ch; margin: 0.7rem 0 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; }
+.cc-rbig-how { max-width: 44ch; margin: 0.5rem 0 0; line-height: 1.55; }
 .cc-rbig .cc-tags { margin-bottom: 1.2rem; }
 .cc-rfig { margin: 1.1rem 0 0.9rem; }
 /* 宽高都随图片比例：限高时框跟着图片收窄，不留白边 */
@@ -2235,7 +2285,7 @@ body:has(.cc) {
 .cc .cc-dance-video {
   margin-right: 14px;
   border-radius: 6px;
-  box-shadow: 12px 12px 0 -1px var(--light, #e7222e), 12px 12px 0 2px var(--ink);
+  box-shadow: 12px 12px 0 -1px var(--light, #6a68b0), 12px 12px 0 2px var(--ink);
   transition: box-shadow 0.35s linear;
 }
 .cc-dance-video video { aspect-ratio: 16 / 9; object-fit: cover; }
@@ -2708,6 +2758,16 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
   .cc-tf-rolls b { font-size: 0.95rem; }
   .cc-roll { height: min(1.3rem, 5.8cqi); }
   .cc-tf-look .cc-garment { height: 4.7rem; max-width: 100%; }
+  .cc-tf-review { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 2.6rem auto; }
+  .cc-tf-sheet { padding: 0.7rem; }
+  .cc-tf-sheet li { gap: 0.5rem; padding: 0.25rem 0.6rem 0.25rem 0.3rem; font-size: 0.95rem; }
+  .cc-tf-by { gap: 0.4rem; font-size: clamp(0.85rem, 4.2vw, 1.05rem); }
+  .cc-tf-by svg { width: 1.6rem; height: 1.6rem; }
+  .cc-tf-trio .cc-garment { height: clamp(2.6rem, 24vw - 2.1rem, 3.8rem); }
+  .cc-tf-trio .cc-garment:not(:first-child) { height: clamp(1.9rem, 18vw - 1.6rem, 2.9rem); margin-left: -0.7rem; }
+  .cc-tf-stamp { right: 0.5rem; padding-inline: 0.5rem; font-size: clamp(0.95rem, 5vw, 1.35rem); }
+  .cc-tf-send { align-self: center; width: 1.5rem; rotate: 90deg; }
+  .cc-tf-review .cc-tf-brand { min-height: 4.4rem; padding: 0.6rem; }
   .cc-pick-front { flex-direction: row; }
   .cc-pick-img { flex: 0 0 6.4rem; min-height: 6.6rem; border-right: 2.5px solid var(--ink); border-bottom: 0; }
   .cc-pick-img .cc-garment { height: 5.9rem; }
@@ -2767,4 +2827,10 @@ html[data-veil] .cc *::after { animation-play-state: paused !important; }
 
   .cc-lost-inner { grid-template-columns: 1fr; }
   .cc-lost-art { height: 300px; justify-self: center; }
+}
+
+/* 最窄的手机：审核单只留原款，去掉头像，给款名和章让位 */
+@media (max-width: 340px) {
+  .cc-tf-trio .cc-garment:not(:first-child),
+  .cc-tf-by svg { display: none; }
 }

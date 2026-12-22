@@ -1,24 +1,29 @@
 "use client";
 
-// Tela 回放（客户是仿真的优衣库，数字全部虚构，顶栏一直标着）：提问逐字打出，六个步骤依次跑完，
+// Tela 回放（客户是仿真的优衣库，数字全部虚构，顶栏一直标着）：提问逐字打出，七个步骤依次跑完，
 // 每一步的产出在舞台上用图说话：客户模型的三层数据接进 Tela → 订单构成和面料小样 → 9 款按方向排开、
-// 选中的留亮 → 用仓里的现货布卷延展出换料款和改款 → 3 张推荐卡片 → 一句回答附上 PDF。
+// 选中的留亮 → 用仓里的现货布卷延展出换料款和改款 → 3 张推荐卡片 → 业务员逐款打勾、盖章通过，
+// 才给到客户 → 一句回答附上 PDF。
 // 第一次进入视口自动播放。跑过的步骤可以点开回看，卡片可以翻面看改动和证据。
 // 提问和回答从一开始就占好位置，回放过程中窗口高度不跳；回答出来之前，它的位置上是三个跳动的点。
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXTENDED, FABRICS, TELA_FLOW, TELA_FLOW_UI, TELA_FLOW_VIEWS, styleArt } from "@/lib/corner-demos";
-import { POP, TICK, useSound } from "../Sound";
+import { POP, THUD, TICK, useSound } from "../Sound";
 import Garment, { Roll, Swatch } from "./Garment";
 
 const noop = () => {};
 
-// 前五步各在舞台上停多久（毫秒）；最后一步的长度由回答输出的时长决定。
-const STEP_MS = [1100, 1500, 2000, 2100, 3700];
+// 前六步各在舞台上停多久（毫秒）；最后一步的长度由回答输出的时长决定。
+const STEP_MS = [1100, 1500, 2000, 2100, 3700, 2600];
 const LOOK_COUNT = 3; // 出图这一步一列一列显影：原款、换料、改款
 const LOOK_FIRST = 1000; // 进入出图这一步后，第一列显影的时间
 const LOOK_GAP = 700; // 两列之间的间隔
-const START = { typed: 0, step: -1, done: 0, looks: 0, words: 0, end: false };
+const CHECK_FIRST = 650; // 审核这一步：业务员每隔一会儿勾一款，全勾完再盖章，然后才出回答
+const CHECK_GAP = 450;
+const STAMP_AT = 2150;
+const ANSWER_AT = 2700;
+const START = { typed: 0, step: -1, done: 0, looks: 0, checks: 0, approved: false, words: 0, end: false };
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // 回答拆成逐个出现的片段：英文按词（连同后面的空格），中文按字。
@@ -255,6 +260,47 @@ function PickCard({ pick, ui, index, onFlip }) {
   );
 }
 
+// 审核：业务员在推荐单上逐款打勾，盖章通过，PDF 才送到客户那里。客户卡和第一步是同一张，首尾接上。
+function ReviewView({ picks, review, model, checks, approved }) {
+  return (
+    <div className={`cc-tf-review${approved ? " is-approved" : ""}`}>
+      <div className="cc-tf-sheet">
+        <p className="cc-tf-by">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4.2" />
+            <path d="M4 21c.6-5 3.6-7.4 8-7.4s7.4 2.4 8 7.4" />
+          </svg>
+          {review.by}
+        </p>
+        <ul>
+          {picks.map((p, i) => (
+            <li key={p.id} className={`${TINTS[i]}${checks > i ? " is-ok" : ""}`}>
+              <span className="cc-tf-trio">
+                {EXTENDED[p.id].looks.map((id) => (
+                  <Garment key={id} {...styleArt(id)} />
+                ))}
+              </span>
+              <b>{p.name}</b>
+              <span className="cc-tf-ok">
+                <Check />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <span className="cc-tf-stamp">{review.stamp}</span>
+      </div>
+      <span className="cc-tf-send" aria-hidden="true" />
+      <p className="cc-tf-brand">
+        <b>{model.name}</b>
+        <span>{model.sub}</span>
+        <span className="cc-tf-pdf" aria-hidden="true">
+          PDF
+        </span>
+      </p>
+    </div>
+  );
+}
+
 export default function TelaFlow({ lang }) {
   const ui = TELA_FLOW_UI[lang];
   const flow = TELA_FLOW[lang];
@@ -268,6 +314,7 @@ export default function TelaFlow({ lang }) {
   const question = useMemo(() => Array.from(flow.q), [flow.q]);
   const tokens = useMemo(() => tokenize(flow.answer, lang), [flow.answer, lang]);
   const total = flow.steps.length;
+  const picks = flow.picks.length;
 
   useEffect(() => {
     const el = rootRef.current;
@@ -289,7 +336,7 @@ export default function TelaFlow({ lang }) {
     if (run === 0) return;
     setChosen(null);
     if (reducedMotion()) {
-      setShown({ typed: question.length, step: total - 1, done: total, looks: LOOK_COUNT, words: tokens.length, end: true });
+      setShown({ typed: question.length, step: total - 1, done: total, looks: LOOK_COUNT, checks: picks, approved: true, words: tokens.length, end: true });
       return;
     }
     setShown(START);
@@ -315,8 +362,18 @@ export default function TelaFlow({ lang }) {
         }
       }
       if (k === total - 1) {
+        for (let c = 1; c <= picks; c++) {
+          at(begin + CHECK_FIRST + (c - 1) * CHECK_GAP, () => {
+            patch({ checks: c });
+            pop(TICK);
+          });
+        }
+        at(begin + STAMP_AT, () => {
+          patch({ approved: true });
+          pop(THUD);
+        });
         const wordMs = lang === "zh" ? 24 : 48;
-        let w = begin + 250;
+        let w = begin + ANSWER_AT;
         for (let i = 1; i <= tokens.length; i++) {
           at(w, () => patch({ words: i }));
           w += wordMs;
@@ -332,7 +389,7 @@ export default function TelaFlow({ lang }) {
     }
     at(t + 250, () => patch({ end: true }));
     return () => timers.forEach(clearTimeout);
-  }, [run, question, tokens, lang, total, pop]);
+  }, [run, question, tokens, lang, total, picks, pop]);
 
   const replay = () => {
     started.current = true;
@@ -403,7 +460,7 @@ export default function TelaFlow({ lang }) {
         </ol>
 
         <div className="cc-tf-stage">
-          {/* 看不见的撑高层：五个画面叠在一起，舞台高度取其中最高的，换画面、换语言、换屏宽都不跳 */}
+          {/* 看不见的撑高层：六个画面叠在一起，舞台高度取其中最高的，换画面、换语言、换屏宽都不跳 */}
           <div className="cc-tf-sizer" aria-hidden="true" inert>
             <div className="cc-tf-view">
               {head(longest)}
@@ -429,6 +486,10 @@ export default function TelaFlow({ lang }) {
                 ))}
               </ul>
             </div>
+            <div className="cc-tf-view">
+              {head(longest)}
+              <ReviewView picks={flow.picks} review={flow.review} model={flow.model} checks={picks} approved />
+            </div>
           </div>
           {view && (
             <div className="cc-tf-view" key={view}>
@@ -447,6 +508,15 @@ export default function TelaFlow({ lang }) {
                     <PickCard key={p.id} pick={p} ui={ui} index={i} onFlip={() => pop(POP)} />
                   ))}
                 </ul>
+              )}
+              {view === "review" && (
+                <ReviewView
+                  picks={flow.picks}
+                  review={flow.review}
+                  model={flow.model}
+                  checks={shown.checks}
+                  approved={shown.approved}
+                />
               )}
             </div>
           )}

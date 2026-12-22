@@ -17,7 +17,7 @@ const FADE_IN = 0.8;
 const FADE_OUT = 0.35;
 const STORE_KEY = "cc-bgm";
 // 第一次点击或按键就开始放（这几种事件浏览器才算「用户手势」，滚动和悬停不算）
-const GESTURES = ["click", "keydown", "touchend"];
+export const GESTURES = ["click", "keydown", "touchend"];
 
 // 第一次真正要出声时才搭音频链路：音乐 → 增益 → 扬声器；音效另走一路增益。
 function makeRig() {

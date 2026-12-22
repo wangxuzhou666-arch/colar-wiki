@@ -52,6 +52,7 @@ export default function Research({ lang }) {
         <div className="cc-rbig-body" key={r.key}>
           <p className="cc-rbig-num">{r.big}</p>
           <p className="cc-rbig-cap">{c.cap}</p>
+          {c.how && <p className="cc-rbig-how">{c.how}</p>}
           {r.fig && (
             <figure className="cc-rfig">
               {/* eslint-disable-next-line @next/next/no-img-element */}
