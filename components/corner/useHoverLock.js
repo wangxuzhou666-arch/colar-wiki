@@ -10,6 +10,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSound } from "./Sound";
 
+// 手指点完再滚页面，有的浏览器会在刚才点的位置补发一次「鼠标进入」，滑到那里的项就被误点亮。
+// 所以手机和平板一律不看「鼠标进入」，只认点击。
+const canHover = () => window.matchMedia("(hover: hover)").matches;
+
 export default function useHoverLock(initial = null, { delay = 0, tone = null } = {}) {
   const [lit, setLit] = useState(initial);
   const litRef = useRef(initial);
@@ -30,7 +34,7 @@ export default function useHoverLock(initial = null, { delay = 0, tone = null } 
   const bind = useCallback(
     (key) => ({
       onPointerEnter: (e) => {
-        if (e.pointerType !== "mouse") return;
+        if (e.pointerType !== "mouse" || !canHover()) return;
         clearTimeout(timer.current);
         if (delay > 0) timer.current = setTimeout(() => light(key), delay);
         else light(key);
